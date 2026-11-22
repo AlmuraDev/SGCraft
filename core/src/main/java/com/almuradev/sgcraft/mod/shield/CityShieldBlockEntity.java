@@ -89,6 +89,9 @@ public final class CityShieldBlockEntity extends BlockEntity {
             | TicketType.FLAG_SIMULATION | TicketType.FLAG_KEEP_DIMENSION_ACTIVE);
     // How many chunks beyond the shield's own the ticket reaches, so entities in all of them run
     private static final int TICKET_MARGIN = 2;
+    // The widest chunk ticket there may be, in chunks: a ticket's level is 33 less its radius and is saved as a number
+    // that can't be negative, so a wider one crashes the server as the world saves
+    private static final int MAX_TICKET = 32;
     // How many ticks of energy raising the shield needs
     private static final int RAISE_TICKS = 200;
     // How far round the shield things are looked at, past it, and the furthest a thing can move in a tick and still
@@ -486,13 +489,17 @@ public final class CityShieldBlockEntity extends BlockEntity {
         return Math.sqrt(across * across + up * up + along * along);
     }
 
-    // Keeps the chunks under the shield loaded with one ticket at the generator, reaching past the shield's width
+    // Keeps the chunks under the shield loaded with one ticket at the generator, reaching past the shield's width,
+    // but no farther from the generator than the server's settings allow: a shield 1200 blocks wide would otherwise
+    // keep tens of thousands of chunks running. Beyond that the shield works wherever players have the chunks loaded
     private void holdChunks() {
         if (!(this.level instanceof final ServerLevel level)) {
             return;
         }
-        final int radius = ShieldSettings.current().cityKeepsChunksLoaded()
-                ? (this.width + 15) / 16 + CityShieldBlockEntity.TICKET_MARGIN : 0;
+        final ShieldSettings settings = ShieldSettings.current();
+        final int reach = Math.min(this.width, settings.cityLoadedRadius());
+        final int radius = settings.cityKeepsChunksLoaded() ? Math.min(CityShieldBlockEntity.MAX_TICKET,
+                (reach + 15) / 16 + CityShieldBlockEntity.TICKET_MARGIN) : 0;
         if (radius == this.ticket) {
             return;
         }

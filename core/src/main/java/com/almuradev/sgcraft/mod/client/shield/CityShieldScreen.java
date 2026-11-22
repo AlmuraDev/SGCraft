@@ -125,7 +125,7 @@ public final class CityShieldScreen extends AbstractContainerScreen<CityShieldMe
     private EditBox field(final int x, final int y, final int value, final String key) {
         final EditBox box = this.addRenderableWidget(new EditBox(this.font, x, y, 60, 16,
                 Component.translatableWithFallback("screen.sgcraft.city_shield." + key, key)));
-        box.setMaxLength(3);
+        box.setMaxLength(4);
         box.setValue(String.valueOf(value));
         // Only digits stay in the box
         box.setResponder(text -> {

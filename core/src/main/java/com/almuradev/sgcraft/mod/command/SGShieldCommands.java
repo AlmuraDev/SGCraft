@@ -97,6 +97,11 @@ final class SGShieldCommands {
                         .then(Commands.argument("value", BoolArgumentType.bool())
                                 .executes(context -> SGShieldCommands.set(context.getSource(), settings -> settings
                                         .withCityKeepsChunksLoaded(BoolArgumentType.getBool(context, "value"))))))
+                .then(Commands.literal("city_loaded_radius")
+                        .then(Commands.argument("blocks", IntegerArgumentType.integer(0,
+                                ShieldSettings.CITY_LOADED_LIMIT))
+                                .executes(context -> SGShieldCommands.set(context.getSource(), settings -> settings
+                                        .withCityLoadedRadius(IntegerArgumentType.getInteger(context, "blocks"))))))
                 .then(Commands.literal("city").then(Commands.argument("pos", BlockPosArgument.blockPos())
                         .executes(context -> SGShieldCommands.city(context.getSource(),
                                 SGShieldCommands.generator(context)))
@@ -160,6 +165,7 @@ final class SGShieldCommands {
         source.sendSuccess(() -> SGShieldCommands.line("city_power_reach", settings.cityPowerReach()), false);
         source.sendSuccess(() -> SGShieldCommands.line("city_keeps_chunks_loaded", settings.cityKeepsChunksLoaded()),
                 false);
+        source.sendSuccess(() -> SGShieldCommands.line("city_loaded_radius", settings.cityLoadedRadius()), false);
         return 1;
     }
 

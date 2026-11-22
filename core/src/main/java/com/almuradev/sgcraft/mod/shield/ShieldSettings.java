@@ -39,17 +39,24 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
  * @param cityMaxRadius the most blocks a city shield reaches from its generator, each way
  * @param cityPowerReach how far from a city shield generator, in blocks along each axis, the power units it draws
  *     from may be
- * @param cityKeepsChunksLoaded whether a raised city shield keeps every chunk under it loaded
+ * @param cityKeepsChunksLoaded whether a raised city shield keeps the chunks round its generator loaded
+ * @param cityLoadedRadius how far from its generator, in blocks, a raised city shield keeps chunks loaded, when it
+ *     keeps them; a shield wider than this works beyond it wherever players have the chunks loaded
  */
 public record ShieldSettings(double gateEnergyPerTick, int consoleRange, double cityEnergyPerMillionBlocks,
-        int cityMaxRadius, int cityPowerReach, boolean cityKeepsChunksLoaded) {
+        int cityMaxRadius, int cityPowerReach, boolean cityKeepsChunksLoaded, int cityLoadedRadius) {
 
     /** The least a city shield reaches from its generator, each way. */
     public static final int CITY_MIN_RADIUS = 3;
-    /** The most a city shield may be allowed to reach, so its chunks stay within reason. */
-    public static final int CITY_LIMIT = 256;
+    /** The most a city shield may be allowed to reach, each way. */
+    public static final int CITY_LIMIT = 1200;
+    /**
+     * The farthest a raised city shield may keep chunks loaded from its generator: its chunk ticket can reach no more
+     * than 32 chunks, 2 of them past the shield. A file asking for more keeps this much loaded.
+     */
+    public static final int CITY_LOADED_LIMIT = 480;
 
-    public static final ShieldSettings DEFAULTS = new ShieldSettings(1.0, 40, 0.333, 128, 6, true);
+    public static final ShieldSettings DEFAULTS = new ShieldSettings(1.0, 40, 0.333, 128, 6, true, 128);
 
     public static final Codec<ShieldSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.doubleRange(0, Double.MAX_VALUE)
@@ -67,7 +74,10 @@ public record ShieldSettings(double gateEnergyPerTick, int consoleRange, double 
             Codec.intRange(1, 16).optionalFieldOf("city_power_reach", ShieldSettings.DEFAULTS.cityPowerReach)
                     .forGetter(ShieldSettings::cityPowerReach),
             Codec.BOOL.optionalFieldOf("city_keeps_chunks_loaded", ShieldSettings.DEFAULTS.cityKeepsChunksLoaded)
-                    .forGetter(ShieldSettings::cityKeepsChunksLoaded)
+                    .forGetter(ShieldSettings::cityKeepsChunksLoaded),
+            Codec.intRange(0, ShieldSettings.CITY_LIMIT)
+                    .optionalFieldOf("city_loaded_radius", ShieldSettings.DEFAULTS.cityLoadedRadius)
+                    .forGetter(ShieldSettings::cityLoadedRadius)
     ).apply(instance, ShieldSettings::new));
 
     /** @return the running server's shield settings, or the defaults if no server is running */
@@ -78,36 +88,42 @@ public record ShieldSettings(double gateEnergyPerTick, int consoleRange, double 
     /** @return these settings with a gate's shield taking this much energy a tick */
     public ShieldSettings withGateEnergyPerTick(final double energy) {
         return new ShieldSettings(energy, this.consoleRange, this.cityEnergyPerMillionBlocks, this.cityMaxRadius,
-                this.cityPowerReach, this.cityKeepsChunksLoaded);
+                this.cityPowerReach, this.cityKeepsChunksLoaded, this.cityLoadedRadius);
     }
 
     /** @return these settings with shield consoles reaching this far */
     public ShieldSettings withConsoleRange(final int range) {
         return new ShieldSettings(this.gateEnergyPerTick, range, this.cityEnergyPerMillionBlocks, this.cityMaxRadius,
-                this.cityPowerReach, this.cityKeepsChunksLoaded);
+                this.cityPowerReach, this.cityKeepsChunksLoaded, this.cityLoadedRadius);
     }
 
     /** @return these settings with city shields taking this much energy a tick for each million blocks */
     public ShieldSettings withCityEnergyPerMillionBlocks(final double energy) {
         return new ShieldSettings(this.gateEnergyPerTick, this.consoleRange, energy, this.cityMaxRadius,
-                this.cityPowerReach, this.cityKeepsChunksLoaded);
+                this.cityPowerReach, this.cityKeepsChunksLoaded, this.cityLoadedRadius);
     }
 
     /** @return these settings with city shields reaching at most this far */
     public ShieldSettings withCityMaxRadius(final int radius) {
         return new ShieldSettings(this.gateEnergyPerTick, this.consoleRange, this.cityEnergyPerMillionBlocks, radius,
-                this.cityPowerReach, this.cityKeepsChunksLoaded);
+                this.cityPowerReach, this.cityKeepsChunksLoaded, this.cityLoadedRadius);
     }
 
     /** @return these settings with city shield generators drawing from power units this far away */
     public ShieldSettings withCityPowerReach(final int reach) {
         return new ShieldSettings(this.gateEnergyPerTick, this.consoleRange, this.cityEnergyPerMillionBlocks,
-                this.cityMaxRadius, reach, this.cityKeepsChunksLoaded);
+                this.cityMaxRadius, reach, this.cityKeepsChunksLoaded, this.cityLoadedRadius);
     }
 
     /** @return these settings with raised city shields keeping their chunks loaded, or not */
     public ShieldSettings withCityKeepsChunksLoaded(final boolean keeps) {
         return new ShieldSettings(this.gateEnergyPerTick, this.consoleRange, this.cityEnergyPerMillionBlocks,
-                this.cityMaxRadius, this.cityPowerReach, keeps);
+                this.cityMaxRadius, this.cityPowerReach, keeps, this.cityLoadedRadius);
+    }
+
+    /** @return these settings with raised city shields keeping chunks loaded this far from their generators */
+    public ShieldSettings withCityLoadedRadius(final int radius) {
+        return new ShieldSettings(this.gateEnergyPerTick, this.consoleRange, this.cityEnergyPerMillionBlocks,
+                this.cityMaxRadius, this.cityPowerReach, this.cityKeepsChunksLoaded, radius);
     }
 }

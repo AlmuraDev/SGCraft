@@ -176,7 +176,7 @@ public final class StrataCityShieldScreen implements StrataMenuScreen.View<CityS
 
     // A box for a size, that takes only digits
     private TextBox field(final ComponentFactory factory, final int value) {
-        final TextBox box = factory.textBox().setMaxLength(3).setText(String.valueOf(value));
+        final TextBox box = factory.textBox().setMaxLength(4).setText(String.valueOf(value));
         box.setSize(60f, 14f);
         box.onEvent(TextInput.EDIT, event -> event.setValue(event.value().replaceAll("[^0-9]", "")));
         // What a shield of the size typed would hold, take and run for, as it is typed

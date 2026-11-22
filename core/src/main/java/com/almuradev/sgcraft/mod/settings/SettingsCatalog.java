@@ -30,6 +30,7 @@ import com.almuradev.sgcraft.mod.SGCraft;
 import com.almuradev.sgcraft.mod.SGServer;
 import com.almuradev.sgcraft.mod.computer.ComputerSettings;
 import com.almuradev.sgcraft.mod.energy.DialCosts;
+import com.almuradev.sgcraft.mod.shield.ShieldSettings;
 import com.almuradev.sgcraft.mod.worldgen.NaquadahOre;
 import com.almuradev.sgcraft.mod.worldgen.NaquadahOreSettings;
 import com.google.gson.JsonElement;
@@ -550,15 +551,21 @@ public final class SettingsCatalog {
                 config -> config.options().shields().cityEnergyPerMillionBlocks());
         add.whole("shields.city_max_radius", SettingsCatalog.text("shields.city_max_radius", "Largest radius"),
                 SettingsCatalog.text("shields.city_max_radius.tip", "The most blocks a city shield reaches from its "
-                        + "generator, each way"), 3, 256, config -> config.options().shields().cityMaxRadius());
+                        + "generator, each way"), ShieldSettings.CITY_MIN_RADIUS, ShieldSettings.CITY_LIMIT,
+                config -> config.options().shields().cityMaxRadius());
         add.whole("shields.city_power_reach", SettingsCatalog.text("shields.city_power_reach", "Power reach"),
                 SettingsCatalog.text("shields.city_power_reach.tip", "How far from a city shield generator, in blocks "
                         + "along each axis, the power units it draws from can be"), 1, 16,
                 config -> config.options().shields().cityPowerReach());
         add.bool("shields.city_keeps_chunks_loaded", SettingsCatalog.text("shields.city_keeps_chunks_loaded",
                 "Keeps chunks loaded"), SettingsCatalog.text("shields.city_keeps_chunks_loaded.tip", "Whether a "
-                + "raised city shield keeps every chunk under it loaded"),
+                + "raised city shield keeps the chunks round its generator loaded"),
                 config -> config.options().shields().cityKeepsChunksLoaded());
+        add.whole("shields.city_loaded_radius", SettingsCatalog.text("shields.city_loaded_radius", "Loaded radius"),
+                SettingsCatalog.text("shields.city_loaded_radius.tip", "How far from its generator, in blocks, a "
+                        + "raised city shield keeps chunks loaded. A wider shield works beyond it wherever players are"),
+                0,
+                ShieldSettings.CITY_LOADED_LIMIT, config -> config.options().shields().cityLoadedRadius());
 
         add.page(Page.MALP, SettingsCatalog.text("section.malp", "MALPs and batteries"));
         add.whole("malp.battery_capacity", SettingsCatalog.text("malp.battery_capacity", "Battery capacity"),
