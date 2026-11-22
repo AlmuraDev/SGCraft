@@ -54,6 +54,7 @@ import com.almuradev.sgcraft.mod.client.rings.RingPlatformRenderer;
 import com.almuradev.sgcraft.mod.client.rings.RingPlatformScreen;
 import com.almuradev.sgcraft.mod.client.power.BatteryChargerScreen;
 import com.almuradev.sgcraft.mod.client.power.PowerUnitScreen;
+import com.almuradev.sgcraft.mod.client.shield.CityShieldDomes;
 import com.almuradev.sgcraft.mod.client.shield.CityShieldRenderer;
 import com.almuradev.sgcraft.mod.client.shield.CityShieldScreen;
 import com.almuradev.sgcraft.mod.client.strata.StrataViews;
@@ -84,6 +85,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
 
@@ -168,6 +170,9 @@ public final class SGCraftClientNeoForge {
         // A remote view, and the settings the server sent, go when the client leaves the server
         NeoForge.EVENT_BUS.addListener((final ClientPlayerNetworkEvent.LoggingOut loggingOut) ->
                 SGClient.disconnected());
+        // City shields whose generators are too far off to be loaded here
+        NeoForge.EVENT_BUS.addListener((final SubmitCustomGeometryEvent submit) -> CityShieldDomes.submit(
+                submit.getPoseStack(), submit.getSubmitNodeCollector(), submit.getLevelRenderState()));
     }
 
     @SubscribeEvent

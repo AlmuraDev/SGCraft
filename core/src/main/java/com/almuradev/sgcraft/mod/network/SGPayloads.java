@@ -134,6 +134,7 @@ final class SGPayloads {
                 ShieldConsoles::action);
         // The city shield generator: its state out, its sizes and buttons in
         SGNetwork.clientbound(ShieldPayloads.CityState.TYPE, ShieldPayloads.CityState::new);
+        SGNetwork.clientbound(ShieldPayloads.Domes.TYPE, ShieldPayloads.Domes::new);
         SGNetwork.serverbound(ShieldPayloads.CityAction.TYPE, ShieldPayloads.CityAction::new,
                 CityShieldActions::action);
         // The settings screen: the settings out, the edits it holds in, and edits to confirm out

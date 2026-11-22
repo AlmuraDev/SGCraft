@@ -92,6 +92,10 @@ public final class CityShieldBlockEntity extends BlockEntity {
     // The widest chunk ticket there may be, in chunks: a ticket's level is 33 less its radius and is saved as a number
     // that can't be negative, so a wider one crashes the server as the world saves
     private static final int MAX_TICKET = 32;
+    // The largest radius any ticket can have, its level then 0, which a sweep for leftover tickets goes up to
+    private static final int LARGEST_TICKET = 33;
+    // How often a raised shield renews its ticket, in ticks, in case another generator in its chunk swept it away
+    private static final int RENEW_TICKS = 100;
     // How many ticks of energy raising the shield needs
     private static final int RAISE_TICKS = 200;
     // How far round the shield things are looked at, past it, and the furthest a thing can move in a tick and still
@@ -113,6 +117,8 @@ public final class CityShieldBlockEntity extends BlockEntity {
     private double owed;
     // The radius of the chunk ticket it holds, in chunks, or 0 for none
     private int ticket;
+    // Whether a lowered shield has cleared away any chunk ticket left at its generator since it was loaded
+    private boolean swept;
     // How far up the shield is drawn, from 0 down to 1 standing; clients only
     private float spread;
     // Where each thing near the raised shield was last tick, by its UUID
@@ -368,6 +374,12 @@ public final class CityShieldBlockEntity extends BlockEntity {
     /** Keeps a raised shield up: pays for it, and pushes back whatever reaches it from outside. */
     public static void serverTick(final ServerLevel level, final BlockPos pos, final CityShieldBlockEntity shield) {
         if (!shield.active) {
+            // A ticket of a size the generator no longer remembers, such as one left by a server that stopped as it
+            // saved, would otherwise keep the chunks round it loaded for good
+            if (!shield.swept) {
+                shield.swept = true;
+                shield.releaseChunks();
+            }
             return;
         }
         CityShields.raised(shield);
@@ -375,7 +387,8 @@ public final class CityShieldBlockEntity extends BlockEntity {
             shield.lower();
             return;
         }
-        if (shield.ticket == 0 && ShieldSettings.current().cityKeepsChunksLoaded()) {
+        if (ShieldSettings.current().cityKeepsChunksLoaded()
+                && (shield.ticket == 0 || level.getGameTime() % CityShieldBlockEntity.RENEW_TICKS == 0)) {
             shield.holdChunks();
         } else if (shield.ticket != 0 && !ShieldSettings.current().cityKeepsChunksLoaded()) {
             shield.releaseChunks();
@@ -383,9 +396,14 @@ public final class CityShieldBlockEntity extends BlockEntity {
         shield.stopEntering(level);
     }
 
+    /** @return how much of its spreading a dome reaching so far up and down does each tick, a taller one slower */
+    public static float spreadStep(final int above, final int below) {
+        return 1.0F / Math.max(100, 100 * Math.max(above, below) / 128);
+    }
+
     /** Moves the shield's drawing on: it spreads up and over as it rises, and draws back as it falls. */
     public static void clientTick(final CityShieldBlockEntity shield) {
-        final float step = 1.0F / Math.max(100, 100 * Math.max(shield.above, shield.below) / 128);
+        final float step = CityShieldBlockEntity.spreadStep(shield.above, shield.below);
         shield.spread = shield.active ? Math.min(1, shield.spread + step) : Math.max(0, shield.spread - step);
     }
 
@@ -433,6 +451,19 @@ public final class CityShieldBlockEntity extends BlockEntity {
     }
 
     // Pushes back whatever has just reached the shield from outside, and stops shots
+    // Whether something goes through the shield: a player in creative or spectator mode, or anything carrying one
+    private static boolean passes(final Entity entity) {
+        if (entity instanceof final Player player && (player.isCreative() || player.isSpectator())) {
+            return true;
+        }
+        for (final Entity passenger : entity.getIndirectPassengers()) {
+            if (passenger instanceof final Player player && (player.isCreative() || player.isSpectator())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void stopEntering(final ServerLevel level) {
         final Vec3 center = this.center();
         final AABB around = new AABB(center.x - this.width - CityShieldBlockEntity.LOOK_PAST,
@@ -455,6 +486,10 @@ public final class CityShieldBlockEntity extends BlockEntity {
             final Vec3 feet = entity.position();
             final Vec3 last = this.lastSeen.getOrDefault(entity.getUUID(), new Vec3(entity.xo, entity.yo, entity.zo));
             seen.put(entity.getUUID(), feet);
+            // Players in creative or spectator mode pass, with whatever carries them
+            if (CityShieldBlockEntity.passes(entity)) {
+                continue;
+            }
             final double middle = entity.getBbHeight() / 2;
             final Vec3 now = feet.add(0, middle, 0);
             final Vec3 before = last.add(0, middle, 0);
@@ -501,6 +536,11 @@ public final class CityShieldBlockEntity extends BlockEntity {
         final int radius = settings.cityKeepsChunksLoaded() ? Math.min(CityShieldBlockEntity.MAX_TICKET,
                 (reach + 15) / 16 + CityShieldBlockEntity.TICKET_MARGIN) : 0;
         if (radius == this.ticket) {
+            // Renewed: the same ticket again changes nothing but puts it back if it was taken away
+            if (radius > 0) {
+                level.getChunkSource().addTicketWithRadius(CityShieldBlockEntity.TICKET,
+                        ChunkPos.containing(this.worldPosition), radius);
+            }
             return;
         }
         this.releaseChunks();
@@ -512,10 +552,14 @@ public final class CityShieldBlockEntity extends BlockEntity {
         }
     }
 
+    // Takes away the shield's chunk ticket, and any other a city shield left at the generator's chunk, of every size:
+    // one only of the size it remembers would leave behind a ticket of another size for good
     private void releaseChunks() {
-        if (this.ticket > 0 && this.level instanceof final ServerLevel level) {
-            level.getChunkSource().removeTicketWithRadius(CityShieldBlockEntity.TICKET,
-                    ChunkPos.containing(this.worldPosition), this.ticket);
+        if (this.level instanceof final ServerLevel level) {
+            final ChunkPos chunk = ChunkPos.containing(this.worldPosition);
+            for (int radius = 1; radius <= CityShieldBlockEntity.LARGEST_TICKET; radius++) {
+                level.getChunkSource().removeTicketWithRadius(CityShieldBlockEntity.TICKET, chunk, radius);
+            }
         }
         if (this.ticket != 0) {
             this.ticket = 0;

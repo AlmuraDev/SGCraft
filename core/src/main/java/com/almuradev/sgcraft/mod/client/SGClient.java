@@ -44,6 +44,7 @@ import com.almuradev.sgcraft.mod.client.obelisk.BeamEffects;
 import com.almuradev.sgcraft.mod.client.obelisk.ObeliskScreen;
 import com.almuradev.sgcraft.mod.client.rings.RingHoldInput;
 import com.almuradev.sgcraft.mod.client.settings.SettingsScreen;
+import com.almuradev.sgcraft.mod.client.shield.CityShieldDomes;
 import com.almuradev.sgcraft.mod.client.shield.CityShieldScreen;
 import com.almuradev.sgcraft.mod.client.shield.ShieldConsoleScreen;
 import com.almuradev.sgcraft.mod.client.strata.StrataViews;
@@ -171,6 +172,7 @@ public final class SGClient {
             }
         });
         SGNetwork.onClient(SharedSettings.Packet.TYPE, packet -> SharedSettings.receive(packet.values()));
+        SGNetwork.onClient(ShieldPayloads.Domes.TYPE, CityShieldDomes::receive);
     }
 
     /** Forgets what the server the player has left sent. Each loader calls this as the client disconnects. */
@@ -179,6 +181,7 @@ public final class SGClient {
         SharedSettings.forget();
         RingHoldInput.disconnected();
         JumperShield.clear();
+        CityShieldDomes.clear();
     }
 
     // A gate's base: the address goes to the base's menu the server has just opened, or opens on its own for a player

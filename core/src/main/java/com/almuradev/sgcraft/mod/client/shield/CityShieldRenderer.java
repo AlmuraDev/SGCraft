@@ -37,6 +37,7 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.phys.AABB;
@@ -65,8 +66,9 @@ public final class CityShieldRenderer implements BlockEntityRenderer<CityShieldB
     // How many domes' shapes are kept at once
     private static final int GRIDS_KEPT = 8;
 
-    // The points of each dome's shape lately drawn, worked out once for as long as it keeps that shape
-    private final Map<Shape, Grid> grids = new HashMap<>();
+    // The points of each dome's shape lately drawn, worked out once for as long as it keeps that shape; drawn on the
+    // render thread only
+    private static final Map<Shape, Grid> GRIDS = new HashMap<>();
 
     public CityShieldRenderer(final BlockEntityRendererProvider.Context context) {
     }
@@ -113,16 +115,16 @@ public final class CityShieldRenderer implements BlockEntityRenderer<CityShieldB
         }
     }
 
-    private Grid grid(final State state, final double edge) {
-        final Shape shape = new Shape(state.width, state.above, state.below, edge);
-        Grid grid = this.grids.get(shape);
+    private static Grid grid(final int width, final int above, final int below, final double edge) {
+        final Shape shape = new Shape(width, above, below, edge);
+        Grid grid = CityShieldRenderer.GRIDS.get(shape);
         if (grid == null) {
             // A dome spreading or drawing back changes its shape each frame; once it stands, its one shape stays
-            if (this.grids.size() >= CityShieldRenderer.GRIDS_KEPT) {
-                this.grids.clear();
+            if (CityShieldRenderer.GRIDS.size() >= CityShieldRenderer.GRIDS_KEPT) {
+                CityShieldRenderer.GRIDS.clear();
             }
             grid = new Grid(shape);
-            this.grids.put(shape, grid);
+            CityShieldRenderer.GRIDS.put(shape, grid);
         }
         return grid;
     }
@@ -155,16 +157,41 @@ public final class CityShieldRenderer implements BlockEntityRenderer<CityShieldB
     @Override
     public void submit(final State state, final PoseStack poseStack, final SubmitNodeCollector collector,
             final CameraRenderState camera) {
-        if (state.spread <= 0) {
+        CityShieldRenderer.draw(poseStack, collector, camera.pos.subtract(Vec3.atCenterOf(state.blockPos)),
+                state.width, state.above, state.below, state.time, state.spread);
+    }
+
+    /**
+     * Draws a dome whose generator isn't loaded here, from where the camera is, as its generator's renderer would.
+     *
+     * @param poseStack the world's, with the camera at its origin
+     */
+    static void submitDome(final PoseStack poseStack, final SubmitNodeCollector collector, final Vec3 camera,
+            final BlockPos pos, final int width, final int above, final int below, final double time,
+            final float spread) {
+        final int reach = Math.max(width, Math.max(above, below));
+        if (spread <= 0 || !Vec3.atCenterOf(pos).closerThan(camera, reach + CityShieldRenderer.VIEW_PAST)) {
             return;
         }
-        final double s = state.spread * state.spread * (3 - 2 * state.spread);
+        poseStack.pushPose();
+        poseStack.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
+        CityShieldRenderer.draw(poseStack, collector, camera.subtract(Vec3.atCenterOf(pos)), width, above, below,
+                time, spread);
+        poseStack.popPose();
+    }
+
+    // Draws a dome about the generator at the pose's origin, seen from the eye, which is where the camera is from the
+    // middle of the generator
+    private static void draw(final PoseStack poseStack, final SubmitNodeCollector collector, final Vec3 eye,
+            final int width, final int above, final int below, final double time, final float spread) {
+        if (spread <= 0) {
+            return;
+        }
+        final double s = spread * spread * (3 - 2 * spread);
         final double edge = s * Math.PI / 2;
         final double band = Math.min(1, (1 - s) * 5);
-        // The camera, from the middle of the generator, which the dome is drawn about
-        final Vec3 eye = camera.pos.subtract(Vec3.atCenterOf(state.blockPos));
-        final Grid grid = this.grid(state, edge);
-        final int[] colors = CityShieldRenderer.colors(grid, eye, state.time, edge, band);
+        final Grid grid = CityShieldRenderer.grid(width, above, below, edge);
+        final int[] colors = CityShieldRenderer.colors(grid, eye, time, edge, band);
         poseStack.pushPose();
         poseStack.translate(0.5, 0.5, 0.5);
         collector.submitCustomGeometry(poseStack, GateGlow.SHIELD_TYPE, (pose, buffer) -> {

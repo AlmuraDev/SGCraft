@@ -25,10 +25,16 @@
 
 package com.almuradev.sgcraft.mod.shield;
 
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -70,6 +76,23 @@ public final class CityShields {
             }
         }
         return false;
+    }
+
+    /** @return the domes of the shields raised now, by the world they are in, each world's in the same order */
+    static Map<ResourceKey<Level>, List<ShieldPayloads.Dome>> domes() {
+        final Map<ResourceKey<Level>, List<ShieldPayloads.Dome>> domes = new HashMap<>();
+        synchronized (CityShields.RAISED) {
+            for (final CityShieldBlockEntity shield : CityShields.RAISED) {
+                if (shield.getLevel() != null && !shield.isRemoved() && shield.active()) {
+                    domes.computeIfAbsent(shield.getLevel().dimension(), world -> new ArrayList<>())
+                            .add(new ShieldPayloads.Dome(shield.getBlockPos(), shield.width(), shield.above(),
+                                    shield.below()));
+                }
+            }
+        }
+        // In one order, so the same shields compare the same however the set gives them
+        domes.values().forEach(list -> list.sort(Comparator.comparingLong(dome -> dome.pos().asLong())));
+        return domes;
     }
 
     /** @return whether any shield is raised, so explosions need not ask otherwise */

@@ -53,6 +53,7 @@ import com.almuradev.sgcraft.mod.client.rings.RingPlatformRenderer;
 import com.almuradev.sgcraft.mod.client.rings.RingPlatformScreen;
 import com.almuradev.sgcraft.mod.client.power.BatteryChargerScreen;
 import com.almuradev.sgcraft.mod.client.power.PowerUnitScreen;
+import com.almuradev.sgcraft.mod.client.shield.CityShieldDomes;
 import com.almuradev.sgcraft.mod.client.shield.CityShieldRenderer;
 import com.almuradev.sgcraft.mod.client.shield.CityShieldScreen;
 import com.almuradev.sgcraft.mod.client.strata.StrataViews;
@@ -80,6 +81,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -179,6 +181,9 @@ public final class SGCraftClientFabric implements ClientModInitializer {
         // the client leaves the server
         PictureInPictureRendererRegistry.register(context -> new RemoteViewPicture());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> SGClient.disconnected());
+        // City shields whose generators are too far off to be loaded here
+        LevelRenderEvents.COLLECT_SUBMITS.register(context -> CityShieldDomes.submit(context.poseStack(),
+                context.submitNodeCollector(), context.levelState()));
     }
 
     // Fabric runs these receivers on the client's main thread

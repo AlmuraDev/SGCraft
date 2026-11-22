@@ -39,6 +39,7 @@ import com.almuradev.sgcraft.mod.rings.RingHolds;
 import com.almuradev.sgcraft.mod.rings.Rings;
 import com.almuradev.sgcraft.mod.settings.SettingsActions;
 import com.almuradev.sgcraft.mod.settings.SharedSettings;
+import com.almuradev.sgcraft.mod.shield.CityShieldSync;
 import com.almuradev.sgcraft.mod.tool.ActionThrottle;
 import com.almuradev.sgcraft.mod.tool.ToolActions;
 import com.almuradev.sgcraft.mod.view.RemoteViews;
@@ -133,6 +134,7 @@ public final class SGServer {
             SharedSettings.tick(current);
             RemoteViews.tick(server);
             MalpLinks.tick(server);
+            CityShieldSync.tick(server);
             Zat.tick(server);
             RingHolds.tick(server);
             ToolActions.tickGdo(server);
@@ -184,6 +186,7 @@ public final class SGServer {
             RemoteViews.clear();
             LockDials.clear();
             MalpLinks.clear();
+            CityShieldSync.clear();
             SharedSettings.stopped();
             // The next server, in single player, counts its ticks from 0 again
             DialingComputers.clear();
