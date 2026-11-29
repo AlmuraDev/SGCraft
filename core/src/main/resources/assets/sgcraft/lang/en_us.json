@@ -861,6 +861,8 @@
   "setting.sgcraft.zpm.tainted_explosion.tip": "How big the explosion is when energy is drawn from a tainted ZPM in a console, cart or hub",
   "setting.sgcraft.zpm.chest_chance": "ZPM chest chance",
   "setting.sgcraft.zpm.chest_chance.tip": "The chance, in percent, that a generated gate has a chest beside it holding a ZPM",
+  "setting.sgcraft.zpm.output_per_tick": "ZPM output per tick",
+  "setting.sgcraft.zpm.output_per_tick.tip": "The most energy a ZPM console, interface cart or hub gives other mods' cables and machines against it each tick, in their units: TechReborn's E, or FE. 512 is TechReborn's high tier",
   "setting.sgcraft.zpm.tainted_chance": "Tainted ZPM chance",
   "setting.sgcraft.zpm.tainted_chance.tip": "The chance, in percent, that a ZPM found in such a chest is tainted",
   "setting.sgcraft.section.gate_shields": "Gate shields",

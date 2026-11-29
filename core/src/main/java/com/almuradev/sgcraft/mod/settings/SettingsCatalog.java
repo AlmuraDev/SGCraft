@@ -534,6 +534,11 @@ public final class SettingsCatalog {
         add.whole("zpm.tainted_chance", SettingsCatalog.text("zpm.tainted_chance", "Tainted ZPM chance"),
                 SettingsCatalog.text("zpm.tainted_chance.tip", "The chance, in percent, that a ZPM found in such a "
                         + "chest is tainted"), 0, 100, config -> config.options().zpm().taintedChance());
+        add.whole("zpm.output_per_tick", SettingsCatalog.text("zpm.output_per_tick", "ZPM output per tick"),
+                SettingsCatalog.text("zpm.output_per_tick.tip", "The most energy a ZPM console, interface cart or hub "
+                        + "gives other mods' cables and machines against it each tick, in their units: TechReborn's "
+                        + "E, or FE. 512 is TechReborn's high tier"), 0, Integer.MAX_VALUE,
+                config -> config.options().zpm().outputPerTick());
 
         add.page(Page.SHIELDS, SettingsCatalog.text("section.gate_shields", "Gate shields"));
         add.decimal("shields.gate_energy_per_tick", SettingsCatalog.text("shields.gate_energy_per_tick", "Shield "

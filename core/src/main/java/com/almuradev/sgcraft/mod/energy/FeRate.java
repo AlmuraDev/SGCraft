@@ -35,7 +35,8 @@ import com.almuradev.sgcraft.mod.block.entity.PowerUnitBlockEntity;
  * and machines see. FE coming in, from cables and other mods' chargers, buys GE at the server's
  * {@code energy.bridge_rates.fe_in_per_ge}, the {@link PowerUnitBlockEntity#FORGE_ENERGY} bridge's rate; GE going out
  * as FE, from an energy converter or a battery other mods draw on, gives {@code energy.bridge_rates.fe_out_per_ge}.
- * Both are 80 FE to one GE unless set.
+ * 20 FE buy one GE coming in unless set, the original's IC2 power unit's price in EU, and one GE gives 80 FE going out,
+ * which makes a full ZPM worth the original's two billion or so; TechReborn's E count one to one as FE.
  */
 public final class FeRate {
 

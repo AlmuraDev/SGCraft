@@ -79,7 +79,8 @@ import java.util.function.Consumer;
  *     world
  * @param freeInCreative whether players in creative mode dial without energy; off unless set, as the original
  *     charged them like anyone else
- * @param fePerGeIn how many FE buy one gate energy coming in, from cables and other mods' chargers; 80 unless set
+ * @param fePerGeIn how many FE buy one gate energy coming in, from cables and other mods' chargers; 20 unless set,
+ *     the original's IC2 power unit's price in EU, as TechReborn's E come in one to one
  * @param fePerGeOut how many FE one gate energy gives going out, from an energy converter or a battery other mods draw
  *     on; 80 unless set
  * @param converterRate the most gate energy an energy converter turns into FE each tick
@@ -114,7 +115,7 @@ public record SGConfig(double energyPerNaquadah, DialCosts dialCosts, double dis
     /** The most chunks around a gate's own that can be kept loaded. */
     public static final int MAX_CHUNK_LOADING_RANGE = 8;
 
-    public static final SGConfig DEFAULTS = new SGConfig(96000, DialCosts.DEFAULTS, 1.0, 10.0, false, 80.0, 80.0, 62.5,
+    public static final SGConfig DEFAULTS = new SGConfig(96000, DialCosts.DEFAULTS, 1.0, 10.0, false, 20.0, 80.0, 62.5,
             Map.of(), 6,
             8.0, AddressSettings.DEFAULTS, StructureGates.DEFAULT_STRUCTURES, StructureGates.DEFAULT_VILLAGES, 50_000L,
             NaquadahOreSettings.DEFAULTS, RemoteViewConfig.DEFAULTS, MalpSettings.DEFAULTS, Options.DEFAULTS);

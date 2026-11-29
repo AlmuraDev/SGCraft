@@ -40,11 +40,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
  * @param taintedExplosion how big the explosion is when energy is drawn from a tainted ZPM in a console, cart or hub
  * @param chestChance the chance, in percent, that a generated gate has a chest beside it holding a ZPM
  * @param taintedChance the chance, in percent, that a ZPM found in such a chest is tainted
+ * @param outputPerTick the most energy a ZPM console, interface cart or hub gives the other mods' cables and machines
+ *     against it each tick, in their units (TechReborn's E, FE): 512 unless set, TechReborn's high tier, as the
+ *     original's IC2 high voltage
  */
 public record ZpmSettings(long capacity, int searchRange,
-        float taintedExplosion, int chestChance, int taintedChance) {
+        float taintedExplosion, int chestChance, int taintedChance, int outputPerTick) {
 
-    public static final ZpmSettings DEFAULTS = new ZpmSettings(26_843_546L, 6, 250, 15, 10);
+    public static final ZpmSettings DEFAULTS = new ZpmSettings(26_843_546L, 6, 250, 15, 10, 512);
 
     public static final Codec<ZpmSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.LONG.validate(ZpmSettings::positive).optionalFieldOf("capacity", ZpmSettings.DEFAULTS.capacity)
@@ -56,7 +59,9 @@ public record ZpmSettings(long capacity, int searchRange,
             Codec.intRange(0, 100).optionalFieldOf("chest_chance", ZpmSettings.DEFAULTS.chestChance)
                     .forGetter(ZpmSettings::chestChance),
             Codec.intRange(0, 100).optionalFieldOf("tainted_chance", ZpmSettings.DEFAULTS.taintedChance)
-                    .forGetter(ZpmSettings::taintedChance)
+                    .forGetter(ZpmSettings::taintedChance),
+            Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("output_per_tick", ZpmSettings.DEFAULTS.outputPerTick)
+                    .forGetter(ZpmSettings::outputPerTick)
     ).apply(instance, ZpmSettings::new));
 
     /**
@@ -74,7 +79,9 @@ public record ZpmSettings(long capacity, int searchRange,
                 name.equals("search_range") ? (int) Math.max(1, Math.min(16, value)) : this.searchRange,
                 name.equals("tainted_explosion") ? (float) Math.max(0, Math.min(1000, value)) : this.taintedExplosion,
                 name.equals("chest_chance") ? (int) Math.max(0, Math.min(100, value)) : this.chestChance,
-                name.equals("tainted_chance") ? (int) Math.max(0, Math.min(100, value)) : this.taintedChance);
+                name.equals("tainted_chance") ? (int) Math.max(0, Math.min(100, value)) : this.taintedChance,
+                name.equals("output_per_tick") ? (int) Math.max(0, Math.min(Integer.MAX_VALUE, value))
+                        : this.outputPerTick);
     }
 
     private static DataResult<Long> positive(final Long capacity) {

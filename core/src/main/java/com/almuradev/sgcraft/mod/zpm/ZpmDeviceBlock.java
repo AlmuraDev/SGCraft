@@ -25,8 +25,10 @@
 
 package com.almuradev.sgcraft.mod.zpm;
 
+import com.almuradev.sgcraft.mod.block.entity.SGBlockEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -39,6 +41,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -110,6 +114,17 @@ public abstract class ZpmDeviceBlock extends HorizontalDirectionalBlock implemen
     @Override
     public @Nullable BlockEntity newBlockEntity(final BlockPos pos, final BlockState state) {
         return new ZpmDeviceBlockEntity(pos, state);
+    }
+
+    // It gives other mods' cables and machines against it energy each tick, on the server
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState state,
+            final BlockEntityType<T> type) {
+        if (level.isClientSide() || type != SGBlockEntityTypes.ZPM_DEVICE) {
+            return null;
+        }
+        return (tickLevel, pos, tickState, entity) -> ZpmDeviceBlockEntity.serverTick((ServerLevel) tickLevel, pos,
+                (ZpmDeviceBlockEntity) entity);
     }
 
     /** A ZPM console or interface cart, which holds one ZPM and shows whether it does. */

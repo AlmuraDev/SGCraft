@@ -67,7 +67,7 @@ public final class PowerUnitBlockEntity extends BlockEntity implements GeStore, 
 
     /**
      * The bridge between FE and gate energy, whose rate is how much gate energy one FE buys coming in: one over the
-     * server's {@code energy.bridge_rates.fe_in_per_ge}, the original's 80 FE to a unit unless set.
+     * server's {@code energy.bridge_rates.fe_in_per_ge}, 20 to a unit unless set, the original's IC2 price.
      */
     public static final EnergyBridge FORGE_ENERGY = () -> 1.0 / SGServer.current()
             .map(server -> server.config().fePerGeIn()).orElse(SGConfig.DEFAULTS.fePerGeIn());

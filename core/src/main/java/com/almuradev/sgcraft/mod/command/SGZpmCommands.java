@@ -59,7 +59,7 @@ import java.util.Locale;
 final class SGZpmCommands {
 
     private static final List<String> NUMBERS = List.of("capacity",
-            "search_range", "tainted_explosion", "chest_chance", "tainted_chance");
+            "search_range", "tainted_explosion", "chest_chance", "tainted_chance", "output_per_tick");
 
     private SGZpmCommands() {
     }
@@ -92,6 +92,7 @@ final class SGZpmCommands {
         source.sendSuccess(() -> SGZpmCommands.line("tainted_explosion", settings.taintedExplosion()), false);
         source.sendSuccess(() -> SGZpmCommands.line("chest_chance", settings.chestChance()), false);
         source.sendSuccess(() -> SGZpmCommands.line("tainted_chance", settings.taintedChance()), false);
+        source.sendSuccess(() -> SGZpmCommands.line("output_per_tick", settings.outputPerTick()), false);
         return 1;
     }
 

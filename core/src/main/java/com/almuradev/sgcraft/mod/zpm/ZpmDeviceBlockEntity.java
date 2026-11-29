@@ -25,14 +25,19 @@
 
 package com.almuradev.sgcraft.mod.zpm;
 
+import com.almuradev.sgcraft.mod.Platform;
+import com.almuradev.sgcraft.mod.SGCraft;
 import com.almuradev.sgcraft.mod.access.SGGateAccess;
 import com.almuradev.sgcraft.mod.access.SGPermissions;
+import com.almuradev.sgcraft.mod.energy.FeRate;
 import com.almuradev.sgcraft.mod.energy.GeStore;
 import com.almuradev.sgcraft.mod.block.entity.SGBlockEntityTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -56,7 +61,9 @@ import java.util.UUID;
 
 /**
  * A ZPM console, interface cart or hub, as in the original: it holds ZPMs and gives their gate energy to the gates near
- * it, and to an energy converter against it, which turns it into FE for other mods. Its ZPMs keep
+ * it, and to an energy converter against it. It also gives it, each tick, to the other mods' cables and machines
+ * against it, TechReborn's among them, as the original's cart and hub gave IC2's network (see {@link #serverTick}).
+ * Its ZPMs keep
  * what is left in them when they are taken out or the block is broken. Drawing on a tainted ZPM sets it off.
  *
  * <p>It belongs to the player who put it down, who, with operators, alone links it to a gate (see {@link ZpmLinks});
@@ -147,6 +154,40 @@ public final class ZpmDeviceBlockEntity extends BlockEntity implements GeStore {
             this.drain(given / this.device().efficiency(this.loaded()));
         }
         return given;
+    }
+
+    /**
+     * Gives the cables and machines of other mods against it what its ZPMs hold, up to the server's
+     * {@code zpm.output_per_tick} each tick between them, at {@code energy.bridge_rates.fe_out_per_ge} to one gate
+     * energy: 512 a tick unless set, TechReborn's high tier, and 80 to one gate energy, which makes a full ZPM worth
+     * the original's two billion or so. SGCraft's own blocks against it, its power units, chargers and converters,
+     * aren't given any: they would buy gate energy back from it at their own rate.
+     */
+    public static void serverTick(final ServerLevel level, final BlockPos pos, final ZpmDeviceBlockEntity device) {
+        long budget = ZpmSettings.current().outputPerTick();
+        if (budget <= 0 || device.givable() <= 0) {
+            return;
+        }
+        for (final Direction side : Direction.values()) {
+            final BlockPos next = pos.relative(side);
+            if (budget <= 0 || !level.isLoaded(next) || ZpmDeviceBlockEntity.ours(level.getBlockState(next))) {
+                continue;
+            }
+            final long offer = Math.min(budget, FeRate.toFeOut(device.givable()));
+            if (offer <= 0) {
+                return;
+            }
+            final long taken = Platform.get().offerEnergy(level, next, side.getOpposite(), offer);
+            if (taken > 0) {
+                device.give(FeRate.toGeOut(taken));
+                budget -= taken;
+            }
+        }
+    }
+
+    // Whether a block is one of SGCraft's own, which takes gate energy its own way
+    private static boolean ours(final BlockState state) {
+        return BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals(SGCraft.MOD_ID);
     }
 
     // Takes gate energy from the ZPMs, and sets off a tainted one
