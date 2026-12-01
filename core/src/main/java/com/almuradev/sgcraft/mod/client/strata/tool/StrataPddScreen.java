@@ -49,6 +49,8 @@ import org.inspirenxe.strata.api.control.field.TextBox;
 import org.inspirenxe.strata.api.control.window.Window;
 import org.inspirenxe.strata.api.layout.Anchor;
 import org.inspirenxe.strata.api.layout.AnchorPanel;
+import org.inspirenxe.strata.api.layout.GridLength;
+import org.inspirenxe.strata.api.layout.GridPanel;
 import org.inspirenxe.strata.api.layout.HorizontalAlignment;
 import org.inspirenxe.strata.api.layout.Orientation;
 import org.inspirenxe.strata.api.layout.StackPanel;
@@ -57,6 +59,7 @@ import org.inspirenxe.strata.api.overlay.Overlay;
 import org.inspirenxe.strata.api.screen.Screen;
 import org.inspirenxe.strata.api.screen.ScreenHandle;
 import org.inspirenxe.strata.api.text.Text;
+import org.inspirenxe.strata.api.text.TextOverflow;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -130,6 +133,9 @@ public final class StrataPddScreen implements Screen {
                 SGStrata.text("screen.sgcraft.search.clear", "Clear the search"), () -> search.setText(""));
         final ListView<BookEntry> list = SGStrata.rows(factory.<BookEntry>listView(entry -> this.row(factory, entry)),
                 StrataPddScreen.ROW_HEIGHT);
+        // An entry is the same entry by its address, so the list keeps it chosen as the server's state comes in each
+        // second, whatever its gate is doing, without choosing it again, which would scroll back to it
+        list.setKeyFunction(BookEntry::address);
         list.onEvent(Selection.SELECTED, event -> this.updateButtons());
         // A double click dials, as 2.3's did
         list.onEvent(Activatable.ACTIVATED, event -> this.dial());
@@ -161,7 +167,7 @@ public final class StrataPddScreen implements Screen {
                 .add(this.count.setAnchor(Anchor.BOTTOM_RIGHT).setMargin(0f, 0f, 3f, 4f));
 
         // This gate: its address, and what it is doing, large, as 2.3's were
-        this.gate = factory.label("");
+        this.gate = factory.label("").setWrap(true);
         this.status = factory.label("").setTextScale(1.8f).setTextAlignment(HorizontalAlignment.CENTER);
         this.glyphs = factory.label("").setTextScale(1.4f).setTextAlignment(HorizontalAlignment.CENTER);
         final float right = LIST_WIDTH + 6f;
@@ -174,7 +180,8 @@ public final class StrataPddScreen implements Screen {
         final AnchorPanel content = factory.anchorPanel()
                 .add(addresses.setAnchor(Anchor.FILL).setMargin(0f, 0f, 0f, 0f)
                         .setAlignment(HorizontalAlignment.LEFT, VerticalAlignment.STRETCH).setWidth(LIST_WIDTH))
-                .add(this.gate.setAnchor(Anchor.TOP_LEFT).setMargin(right, 3f, 0f, 0f))
+                .add(this.gate.setAnchor(Anchor.FILL).setMargin(right, 3f, 0f, 0f)
+                        .setAlignment(HorizontalAlignment.STRETCH, VerticalAlignment.TOP))
                 .add(this.status.setAnchor(Anchor.FILL).setMargin(right, 40f, 0f, 0f)
                         .setAlignment(HorizontalAlignment.STRETCH, VerticalAlignment.TOP))
                 .add(this.glyphs.setAnchor(Anchor.FILL).setMargin(right, 66f, 0f, 0f)
@@ -223,16 +230,23 @@ public final class StrataPddScreen implements Screen {
         }
         final Text address = Text.of(entry.address() + " ").color(entry.own() ? SGStrata.DARK_GRAY : SGStrata.BLUE)
                 .append(SGStrata.of(GateStatusText.of(entry.status())));
+        // The name and address take what the glyphs leave, cut short with an ellipsis rather than running under them
         final StackPanel lines = factory.stackPanel().setSpacing(1f)
-                .add(factory.label(name))
-                .add(factory.label(address).setTextScale(0.8f));
+                .add(factory.label(name).setOverflow(TextOverflow.ELLIPSIS)
+                        .setAlignment(HorizontalAlignment.STRETCH, VerticalAlignment.TOP))
+                .add(factory.label(address).setTextScale(0.8f).setOverflow(TextOverflow.ELLIPSIS)
+                        .setAlignment(HorizontalAlignment.STRETCH, VerticalAlignment.TOP));
         lines.setHitTestVisible(false);
-        final AnchorPanel row = factory.anchorPanel().add(lines.setAnchor(Anchor.MIDDLE_LEFT).setMargin(3f, 0f, 0f, 0f));
+        final GridPanel cells = factory.gridPanel().columns(GridLength.weighted(1f), GridLength.auto())
+                .rows(GridLength.weighted(1f)).setSpacing(6f, 0f);
+        cells.add(lines.setAlignment(HorizontalAlignment.STRETCH, VerticalAlignment.MIDDLE), 0, 0);
         Address.parse(entry.address()).ifPresent(parsed -> {
             final Label glyphs = factory.label(SGStrata.glyphs(parsed, this.style()));
             glyphs.setHitTestVisible(false);
-            row.add(glyphs.setAnchor(Anchor.MIDDLE_RIGHT).setMargin(0f, 0f, 3f, 0f));
+            cells.add(glyphs.setAlignment(HorizontalAlignment.RIGHT, VerticalAlignment.MIDDLE), 0, 1);
         });
+        cells.setHitTestVisible(false);
+        final AnchorPanel row = factory.anchorPanel().add(cells.setAnchor(Anchor.FILL).setMargin(3f, 0f, 3f, 0f));
         return SGStrata.row(row, chosen).setAnchor(Anchor.FILL)
                 .setAlignment(HorizontalAlignment.STRETCH, VerticalAlignment.STRETCH);
     }
@@ -243,15 +257,13 @@ public final class StrataPddScreen implements Screen {
                 || this.feedback == null || this.count == null) {
             return;
         }
-        final Optional<BookEntry> chosen = this.list.selected();
         final String needle = this.search.toLowerCase(Locale.ROOT).replace("-", "");
         final List<BookEntry> shown = this.state.entries().stream().filter(entry -> needle.isEmpty()
                 || entry.name().toLowerCase(Locale.ROOT).contains(needle)
                 || entry.world().toLowerCase(Locale.ROOT).contains(needle)
                 || entry.address().toLowerCase(Locale.ROOT).replace("-", "").contains(needle)).toList();
+        // Kept chosen by its address, and where it was scrolled to
         this.list.setItems(shown);
-        chosen.flatMap(was -> shown.stream().filter(entry -> entry.address().equals(was.address())).findFirst())
-                .ifPresent(this.list::selectItem);
         this.list.refresh();
         this.count.setText(SGStrata.text("screen.sgcraft.pdd.addresses_count", "Addresses: %s",
                 this.state.entries().size()).color(SGStrata.GRAY));

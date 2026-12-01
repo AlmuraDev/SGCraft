@@ -158,13 +158,14 @@ public final class ZpmDeviceBlockEntity extends BlockEntity implements GeStore {
 
     /**
      * Gives the cables and machines of other mods against it what its ZPMs hold, up to the server's
-     * {@code zpm.output_per_tick} each tick between them, at {@code energy.bridge_rates.fe_out_per_ge} to one gate
+     * {@code zpm.output_per_tick} each tick between them, or a tier more for each further charged ZPM in a hub (see
+     * {@link ZpmDevice#output}), at {@code energy.bridge_rates.fe_out_per_ge} to one gate
      * energy: 512 a tick unless set, TechReborn's high tier, and 80 to one gate energy, which makes a full ZPM worth
      * the original's two billion or so. SGCraft's own blocks against it, its power units, chargers and converters,
      * aren't given any: they would buy gate energy back from it at their own rate.
      */
     public static void serverTick(final ServerLevel level, final BlockPos pos, final ZpmDeviceBlockEntity device) {
-        long budget = ZpmSettings.current().outputPerTick();
+        long budget = device.device().output(ZpmSettings.current().outputPerTick(), device.loaded());
         if (budget <= 0 || device.givable() <= 0) {
             return;
         }

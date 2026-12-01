@@ -51,6 +51,50 @@ public enum ZpmDevice {
         return this.slots;
     }
 
+    /**
+     * @return the most energy it gives other mods' cables and machines each tick, with this many charged ZPMs in it:
+     *     the console's and cart's are the server's {@code zpm.output_per_tick}, a tier of TechReborn's, and a hub's
+     *     goes up a tier, four times as much, for each charged ZPM past the first, as the original's high, extreme and
+     *     insane voltages (512, 2048 and 8192 a tick unless set)
+     */
+    public long output(final long perTick, final int loaded) {
+        if (this != ZpmDevice.HUB || loaded <= 1) {
+            return perTick;
+        }
+        return perTick << (2 * Math.min(loaded - 1, this.slots - 1));
+    }
+
+    /**
+     * @return the most energy it gives other mods each tick with this many charged ZPMs in it, by the server's
+     *     settings as this side knows them; none with none
+     */
+    public long output(final int loaded) {
+        return loaded <= 0 ? 0 : this.output(ZpmSettings.current().outputPerTick(), loaded);
+    }
+
+    /**
+     * @return the name of TechReborn's tier an amount given each tick falls in, as its machines and cables are rated:
+     *     micro 8, low 32, medium 128, high 512, extreme 2048, insane 8192, and infinite past that
+     */
+    public static String tier(final long perTick) {
+        if (perTick <= 8) {
+            return "micro";
+        }
+        if (perTick <= 32) {
+            return "low";
+        }
+        if (perTick <= 128) {
+            return "medium";
+        }
+        if (perTick <= 512) {
+            return "high";
+        }
+        if (perTick <= 2048) {
+            return "extreme";
+        }
+        return perTick <= 8192 ? "insane" : "infinite";
+    }
+
     /** @return how many times further its energy goes with this many ZPMs in it */
     public int efficiency(final int loaded) {
         return this == ZpmDevice.HUB ? Math.max(1, loaded) : 1;

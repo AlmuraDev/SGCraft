@@ -537,7 +537,8 @@ public final class SettingsCatalog {
         add.whole("zpm.output_per_tick", SettingsCatalog.text("zpm.output_per_tick", "ZPM output per tick"),
                 SettingsCatalog.text("zpm.output_per_tick.tip", "The most energy a ZPM console, interface cart or hub "
                         + "gives other mods' cables and machines against it each tick, in their units: TechReborn's "
-                        + "E, or FE. 512 is TechReborn's high tier"), 0, Integer.MAX_VALUE,
+                        + "E, or FE. 512 is TechReborn's high tier; a hub gives four times as much for each further "
+                        + "charged ZPM in it"), 0, Integer.MAX_VALUE,
                 config -> config.options().zpm().outputPerTick());
 
         add.page(Page.SHIELDS, SettingsCatalog.text("section.gate_shields", "Gate shields"));

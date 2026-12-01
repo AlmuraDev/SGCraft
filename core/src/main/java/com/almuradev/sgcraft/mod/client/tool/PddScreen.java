@@ -302,6 +302,8 @@ public final class PddScreen extends Screen {
         }
 
         void fill(final List<BookEntry> entries, final String selected) {
+            // Where it was scrolled to stays, rather than going back to the chosen row as choosing it would
+            final double scrolled = this.scrollAmount();
             this.clearEntries();
             for (final BookEntry entry : entries) {
                 if (!PddScreen.this.search.matches(entry.name(), entry.world(), entry.address())) {
@@ -313,6 +315,14 @@ public final class PddScreen extends Screen {
                     this.setSelected(row);
                 }
             }
+            this.setScrollAmount(scrolled);
+        }
+
+        // Its scroll bar is drawn just past its right edge, where a screen hands it no clicks; it takes them there too,
+        // so the bar can be pressed and dragged
+        @Override
+        public boolean isMouseOver(final double x, final double y) {
+            return super.isMouseOver(x, y) || this.scrollable() && this.isOverScrollbar(x, y);
         }
 
         // Chooses the shown entry with this address and scrolls to it

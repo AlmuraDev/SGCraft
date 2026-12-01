@@ -26,6 +26,7 @@
 package com.almuradev.sgcraft.mod.client.zpm;
 
 import com.almuradev.sgcraft.mod.SGCraft;
+import com.almuradev.sgcraft.mod.zpm.ZpmDevice;
 import com.almuradev.sgcraft.mod.zpm.ZpmMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -86,10 +87,18 @@ public final class ZpmScreen extends AbstractContainerScreen<ZpmMenu> {
         final int loaded = this.menu.loaded();
         if (this.hub() && loaded > 1) {
             graphics.text(this.font, Component.translatableWithFallback("container.sgcraft.zpm.efficiency",
-                    "Optimization factor: x%s", loaded), ZpmScreen.TEXT_X, 90, ZpmScreen.TEXT_COLOR, false);
+                    "Optimization factor: x%s", loaded), ZpmScreen.TEXT_X, 80, ZpmScreen.TEXT_COLOR, false);
         }
         graphics.text(this.font, Component.translatableWithFallback("container.sgcraft.zpm.available",
-                "Available Power: %s GE", this.format.format(this.menu.stored())), ZpmScreen.TEXT_X, 100,
+                "Available Power: %s GE", this.format.format(this.menu.stored())), ZpmScreen.TEXT_X, 90,
                 ZpmScreen.TEXT_COLOR, false);
+        // What it gives other mods each tick, and TechReborn's tier for that
+        final long output = (this.hub() ? ZpmDevice.HUB : ZpmDevice.CONSOLE).output(loaded);
+        graphics.text(this.font, output <= 0
+                ? Component.translatableWithFallback("container.sgcraft.zpm.output_none", "Output: none")
+                : Component.translatableWithFallback("container.sgcraft.zpm.output", "Output: %s E/t (%s)",
+                        this.format.format(output), Component.translatableWithFallback(
+                                "container.sgcraft.zpm.tier." + ZpmDevice.tier(output), ZpmDevice.tier(output))),
+                ZpmScreen.TEXT_X, 100, ZpmScreen.TEXT_COLOR, false);
     }
 }

@@ -124,6 +124,9 @@ public final class StrataExplorerScreen implements Screen {
                 SGStrata.text("screen.sgcraft.search.clear", "Clear the search"), () -> search.setText(""));
         final ListView<Listed> list = SGStrata.rows(factory.<Listed>listView(entry -> this.row(factory, entry)),
                 StrataExplorerScreen.ROW_HEIGHT);
+        // A gate is the same gate by its id, so the list keeps it chosen as the server's state comes in, without
+        // choosing it again, which would scroll back to it
+        list.setKeyFunction(Listed::gate);
         list.onEvent(Selection.SELECTED, event -> this.updateButtons());
         // A double click dials, as 2.3's did
         list.onEvent(Activatable.ACTIVATED, event -> this.dial());
@@ -222,11 +225,9 @@ public final class StrataExplorerScreen implements Screen {
                 || this.feedback == null || this.count == null) {
             return;
         }
-        final Optional<Listed> chosen = this.list.selected();
+        // Kept chosen by its gate, and where it was scrolled to
         final List<Listed> shown = this.state.entries().stream().filter(this::matches).toList();
         this.list.setItems(shown);
-        chosen.flatMap(was -> shown.stream().filter(entry -> entry.gate().equals(was.gate())).findFirst())
-                .ifPresent(this.list::selectItem);
         this.list.refresh();
         final long visited = this.state.entries().stream().filter(Listed::visited).count();
         Text count = SGStrata.text("screen.sgcraft.explorer.count", "Generated Addresses: (%s)", this.state.total())

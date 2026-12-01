@@ -27,6 +27,7 @@ package com.almuradev.sgcraft.mod.client.strata.zpm;
 
 import com.almuradev.sgcraft.mod.client.strata.SGStrata;
 import com.almuradev.sgcraft.mod.client.strata.StrataMenuScreen;
+import com.almuradev.sgcraft.mod.zpm.ZpmDevice;
 import com.almuradev.sgcraft.mod.zpm.ZpmMenu;
 import org.inspirenxe.strata.api.ComponentFactory;
 import org.inspirenxe.strata.api.component.Component;
@@ -60,6 +61,7 @@ public final class StrataZpmScreen implements StrataMenuScreen.View<ZpmMenu> {
     private @Nullable ZpmMenu menu;
     private @Nullable Label available;
     private @Nullable Label efficiency;
+    private @Nullable Label output;
 
     @Override
     public void attach(final StrataMenuScreen<ZpmMenu, ?> screen) {
@@ -77,14 +79,17 @@ public final class StrataZpmScreen implements StrataMenuScreen.View<ZpmMenu> {
         this.available.setHitTestVisible(false);
         this.efficiency = factory.label("").setTextAlignment(HorizontalAlignment.CENTER);
         this.efficiency.setHitTestVisible(false);
+        this.output = factory.label("").setTextAlignment(HorizontalAlignment.CENTER);
+        this.output.setHitTestVisible(false);
         final Text slotsLabel = hub
                 ? SGStrata.text("container.sgcraft.zpm.slots", "ZPM Slots")
                 : SGStrata.text("container.sgcraft.zpm.slot", "ZPM");
         final AnchorPanel content = factory.anchorPanel()
                 .add(slots.setAnchor(Anchor.TOP_LEFT))
-                .add(this.available.setAnchor(Anchor.TOP_CENTER).setMargin(0f, 6f, 0f, 0f).setWidth(WIDTH))
-                .add(this.efficiency.setAnchor(Anchor.TOP_CENTER).setMargin(0f, 22f, 0f, 0f).setWidth(WIDTH))
-                .add(SGStrata.line(factory, 10f, 36f, 10f))
+                .add(this.available.setAnchor(Anchor.TOP_CENTER).setMargin(0f, 3f, 0f, 0f).setWidth(WIDTH))
+                .add(this.efficiency.setAnchor(Anchor.TOP_CENTER).setMargin(0f, 16f, 0f, 0f).setWidth(WIDTH))
+                .add(this.output.setAnchor(Anchor.TOP_CENTER).setMargin(0f, 26f, 0f, 0f).setWidth(WIDTH))
+                .add(SGStrata.line(factory, 10f, 37f, 10f))
                 .add(StrataMenuScreen.label(factory, slotsLabel.color(SGStrata.WHITE),
                         ZpmMenu.SLOT_X + (hub ? 3 : 0), ZpmMenu.SLOT_Y - 12))
                 .add(StrataMenuScreen.label(factory, SGStrata.text("container.inventory", "Inventory")
@@ -98,16 +103,26 @@ public final class StrataZpmScreen implements StrataMenuScreen.View<ZpmMenu> {
     @Override
     public void tick() {
         final ZpmMenu menu = this.menu;
-        if (menu == null || this.available == null || this.efficiency == null) {
+        if (menu == null || this.available == null || this.efficiency == null || this.output == null) {
             return;
         }
         this.available.setText(StrataMenuScreen.text(SGStrata.GRAY, "container.sgcraft.zpm.available",
                 "Available Power: %s GE", StrataMenuScreen.value(this.numbers.format(menu.stored()),
                         menu.stored() > 0 ? SGStrata.AQUA : SGStrata.RED)));
         final int loaded = menu.loaded();
+        final ZpmDevice device = menu.zpmSlots() > 1 ? ZpmDevice.HUB : ZpmDevice.CONSOLE;
+        final long output = device.output(loaded);
+        // What it gives other mods each tick, and TechReborn's tier for that
+        final Text out = output <= 0
+                ? StrataMenuScreen.text(SGStrata.GRAY, "container.sgcraft.zpm.output_none", "Output: none")
+                : StrataMenuScreen.text(SGStrata.GRAY, "container.sgcraft.zpm.output", "Output: %s E/t (%s)",
+                        StrataMenuScreen.value(this.numbers.format(output), SGStrata.AQUA),
+                        StrataMenuScreen.value(SGStrata.text("container.sgcraft.zpm.tier." + ZpmDevice.tier(output),
+                                ZpmDevice.tier(output)).plain(), SGStrata.YELLOW));
         this.efficiency.setText(menu.zpmSlots() > 1 && loaded > 1
                 ? StrataMenuScreen.text(SGStrata.GRAY, "container.sgcraft.zpm.efficiency",
                         "Optimization factor: x%s", StrataMenuScreen.value(loaded, SGStrata.YELLOW))
                 : Text.empty());
+        this.output.setText(out);
     }
 }

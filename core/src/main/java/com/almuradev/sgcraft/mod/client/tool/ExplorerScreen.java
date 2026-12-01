@@ -209,6 +209,8 @@ public final class ExplorerScreen extends Screen {
         }
 
         void fill(final List<Listed> entries, final String selected) {
+            // Where it was scrolled to stays, rather than going back to the chosen row as choosing it would
+            final double scrolled = this.scrollAmount();
             this.clearEntries();
             for (final Listed entry : entries) {
                 if (!ExplorerScreen.this.search.matches(entry.name(), entry.world(), entry.address())) {
@@ -220,6 +222,14 @@ public final class ExplorerScreen extends Screen {
                     this.setSelected(row);
                 }
             }
+            this.setScrollAmount(scrolled);
+        }
+
+        // Its scroll bar is drawn just past its right edge, where a screen hands it no clicks; it takes them there too,
+        // so the bar can be pressed and dragged
+        @Override
+        public boolean isMouseOver(final double x, final double y) {
+            return super.isMouseOver(x, y) || this.scrollable() && this.isOverScrollbar(x, y);
         }
 
         @Override
