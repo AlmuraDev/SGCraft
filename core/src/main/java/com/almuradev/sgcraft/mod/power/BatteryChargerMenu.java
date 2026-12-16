@@ -74,7 +74,7 @@ public final class BatteryChargerMenu extends AbstractContainerMenu {
         this.data = data;
         items.startOpen(inventory.player);
         this.addSlot(new Slot(items, BatteryChargerBlockEntity.BATTERY, BatteryChargerMenu.BATTERY_X,
-                BatteryChargerMenu.BATTERY_Y) {
+                BatteryChargerMenu.BATTERY_Y, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(final ItemStack stack) {
                 return stack.is(SGItems.BATTERY);
@@ -86,7 +86,7 @@ public final class BatteryChargerMenu extends AbstractContainerMenu {
             }
         });
         this.addSlot(new Slot(items, BatteryChargerBlockEntity.FUEL, BatteryChargerMenu.FUEL_X,
-                BatteryChargerMenu.FUEL_Y) {
+                BatteryChargerMenu.FUEL_Y, Slot.Section.FUEL) {
             @Override
             public boolean mayPlace(final ItemStack stack) {
                 return stack.is(SGItems.NAQUADAH);

@@ -67,8 +67,8 @@ import com.mojang.serialization.JsonOps;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -203,7 +203,7 @@ final class SGGateCommands {
                 .then(Commands.literal("set").requires(SGPermissions.commandCheck("camouflage.set"))
                         .then(Commands.argument("slot", IntegerArgumentType.integer(0, last))
                                 .then(Commands.argument("block", IdentifierArgument.id())
-                                        .suggests((context, builder) -> SharedSuggestionProvider.suggestResource(
+                                        .suggests((context, builder) -> SuggestionContext.suggestResource(
                                                 BuiltInRegistries.BLOCK.keySet(), builder))
                                         .executes(context -> SGGateCommands.setCamouflage(context,
                                                 finder.find(context), IntegerArgumentType.getInteger(context, "slot"),
@@ -379,7 +379,7 @@ final class SGGateCommands {
         return Commands.literal("property")
                 .executes(context -> SGGateCommands.listProperties(context.getSource(), finder.find(context)))
                 .then(Commands.argument("property", IdentifierArgument.id())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggestResource(
+                        .suggests((context, builder) -> SuggestionContext.suggestResource(
                                 SGGateCommands.properties(context.getSource()).keySet(), builder))
                         .executes(context -> SGGateCommands.showProperty(context.getSource(), finder.find(context),
                                 SGGateCommands.property(context)))
@@ -466,8 +466,8 @@ final class SGGateCommands {
                         .executes(context -> SGGateCommands.setOwner(context.getSource(), finder.find(context),
                                 Optional.empty(), "")))
                 .then(Commands.argument("player", StringArgumentType.word())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                                context.getSource().getOnlinePlayerNames(), builder))
+                        .suggests((context, builder) -> SuggestionContext.suggest(
+                                context.getSource().getServer().getPlayerNames(), builder))
                         .executes(context -> {
                             final String name = StringArgumentType.getString(context, "player");
                             final UUID player = context.getSource().getServer().services().nameToIdCache().get(name)
@@ -508,7 +508,7 @@ final class SGGateCommands {
                 .executes(context -> SGGateCommands.showRights(context.getSource(), finder.find(context)))
                 .then(Commands.literal("default")
                         .then(Commands.argument("rights", StringArgumentType.greedyString())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                .suggests((context, builder) -> SuggestionContext.suggest(
                                         new String[] {"use,iris,configure", "use,iris", "use", "none"}, builder))
                                 .executes(context -> {
                                     final Stargate gate = finder.find(context);
@@ -519,10 +519,10 @@ final class SGGateCommands {
                                             SGCommands.text("rights.default", "Set the gate's default rights"));
                                 })))
                 .then(Commands.argument("player", StringArgumentType.word())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                                context.getSource().getOnlinePlayerNames(), builder))
+                        .suggests((context, builder) -> SuggestionContext.suggest(
+                                context.getSource().getServer().getPlayerNames(), builder))
                         .then(Commands.argument("rights", StringArgumentType.greedyString())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                .suggests((context, builder) -> SuggestionContext.suggest(
                                         new String[] {"use,iris,configure", "use,iris", "use", "none", "reset"},
                                         builder))
                                 .executes(context -> SGGateCommands.setRights(context, finder.find(context)))));
@@ -635,7 +635,7 @@ final class SGGateCommands {
         }
         return Commands.literal("place").requires(SGPermissions.commandCheck("place"))
                 .then(Commands.argument("type", IdentifierArgument.id())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggestResource(
+                        .suggests((context, builder) -> SuggestionContext.suggestResource(
                                 context.getSource().getServer().registryAccess()
                                         .lookupOrThrow(SGCraftRegistries.GATE_TYPE).keySet(), builder))
                         .executes(context -> SGGateCommands.place(context, 9, GateShape.STANDARD.radius(),

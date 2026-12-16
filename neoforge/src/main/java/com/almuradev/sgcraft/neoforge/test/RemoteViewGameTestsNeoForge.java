@@ -313,8 +313,8 @@ public final class RemoteViewGameTestsNeoForge {
             final BlockPos lit = origin.north(2).east().above();
             helper.assertTrue(decoded.blockLight().get(lit.getX() & 15, lit.getY() & 15, lit.getZ() & 15) > 0,
                     "The glowstone's light wasn't sent");
-            helper.assertTrue(decoded.blocks().getNoiseBiome(0, 0, 0).equals(level.getNoiseBiome(
-                    section.minBlockX() >> 2, section.minBlockY() >> 2, section.minBlockZ() >> 2)),
+            helper.assertTrue(decoded.blocks().getBiome(0, 0, 0).equals(level.getBiome(
+                    section.minBlockX(), section.minBlockY(), section.minBlockZ())),
                     "The biome read back wrong");
             RemoteViewGameTestsNeoForge.release(level, origin);
             helper.succeed();

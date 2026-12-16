@@ -107,9 +107,8 @@ public final class ShieldConsoleScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         final int x = this.width / 2;
         final int top = this.height / 2 - 50;
         graphics.centeredText(this.font, this.title, x, top, 0xFFFFFFFF);

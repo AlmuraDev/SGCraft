@@ -33,6 +33,7 @@ import com.almuradev.sgcraft.api.energy.EnergySourceProvider;
 import com.almuradev.sgcraft.api.gate.GateProperty;
 import com.almuradev.sgcraft.api.gate.GateType;
 import com.almuradev.sgcraft.api.gate.IrisType;
+import com.almuradev.sgcraft.mod.mixin.PoiTypesInvoker;
 import com.almuradev.sgcraft.mod.SGBuiltIns;
 import com.almuradev.sgcraft.mod.SGCraft;
 import com.almuradev.sgcraft.mod.SGServer;
@@ -67,7 +68,6 @@ import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.object.builder.v1.world.poi.PoiHelper;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -140,8 +140,9 @@ public final class SGCraftFabric implements ModInitializer {
         SGItems.registerRecipeSerializers((key, serializer) ->
                 Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, key, serializer));
         MalpLinks.registerTickets((key, ticket) -> Registry.register(BuiltInRegistries.TICKET_TYPE, key, ticket));
-        // Fabric's helper also tells the world which block states are the DHD's
-        PoiHelper.register(SGVillagers.DHD.identifier(), 1, 1, SGVillagers.dhdStates());
+        // and the world told which block states are the DHD's, as vanilla does for its own
+        SGVillagers.registerPoiTypes((key, type) -> PoiTypesInvoker.sgcraft$registerBlockStates(
+                Registry.registerForHolder(BuiltInRegistries.POINT_OF_INTEREST_TYPE, key, type), type.matchingStates()));
         SGVillagers.registerProfessions((key, profession) ->
                 Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, key, profession));
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, SGItems.tabKey(), FabricCreativeModeTab.builder()

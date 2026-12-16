@@ -183,7 +183,7 @@ public final class StructureGates {
         if (!StructureGates.always && random.nextInt(100) >= gate.chance()) {
             return;
         }
-        final Vec3i size = context.structureTemplateManager().getOrCreate(gate.template()).getSize();
+        final Vec3i size = context.structureTemplateManager().getOrEmpty(gate.template()).getSize();
         if (size.getX() == 0) {
             SGCraft.LOG.warn("There is no structure template {} for a gate", gate.template());
             return;

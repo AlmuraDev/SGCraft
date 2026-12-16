@@ -35,6 +35,7 @@ import com.almuradev.sgcraft.mod.dhd.DhdFuelMenu;
 import com.almuradev.sgcraft.mod.item.SGItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -316,7 +317,7 @@ public final class DhdBlockEntity extends BlockEntity {
 
     // Clients only need the link, not the fuel
     @Override
-    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(final HolderGetter.Provider registries) {
         final CompoundTag tag = new CompoundTag();
         if (this.linked != null) {
             tag.store("linked", BlockPos.CODEC, this.linked);

@@ -25,11 +25,11 @@
 
 package com.almuradev.sgcraft.mod.client.jumper;
 
+import com.almuradev.sgcraft.mod.client.UploadableTexture;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
 final class HudCanvas {
 
     private final String label;
-    private @Nullable DynamicTexture texture;
+    private @Nullable UploadableTexture texture;
 
     HudCanvas(final String label) {
         this.label = label;
@@ -54,7 +54,7 @@ final class HudCanvas {
             if (this.texture != null) {
                 this.texture.close();
             }
-            this.texture = new DynamicTexture(() -> this.label, width, height, true);
+            this.texture = new UploadableTexture(() -> this.label, width, height, true);
         }
         return this.texture.getPixels();
     }
@@ -95,7 +95,7 @@ final class HudCanvas {
         if (under >>> 24 == 0) {
             return HudCanvas.fade(top, amount);
         }
-        final float t = Mth.clamp(amount, 0, 1) * (top >>> 24) / 255F;
+        final float t = Math.clamp(amount, 0, 1) * (top >>> 24) / 255F;
         final int alpha = Math.round((under >>> 24) + ((255 - (under >>> 24)) * t));
         final int red = Math.round(Mth.lerp(t, under >> 16 & 0xFF, top >> 16 & 0xFF));
         final int green = Math.round(Mth.lerp(t, under >> 8 & 0xFF, top >> 8 & 0xFF));
@@ -105,6 +105,6 @@ final class HudCanvas {
 
     /** @return a colour with its alpha scaled, from 0 to 1 */
     static int fade(final int color, final float amount) {
-        return Math.round((color >>> 24) * Mth.clamp(amount, 0, 1)) << 24 | color & 0xFFFFFF;
+        return Math.round((color >>> 24) * Math.clamp(amount, 0, 1)) << 24 | color & 0xFFFFFF;
     }
 }

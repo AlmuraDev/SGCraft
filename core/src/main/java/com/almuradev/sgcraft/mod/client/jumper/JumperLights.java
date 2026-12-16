@@ -223,7 +223,7 @@ public final class JumperLights {
             for (int j = 0; j < JumperLights.UP; j++) {
                 final float up = (j / (JumperLights.UP - 1F)) * 2 - 1;
                 // Brightest along the middle, fading to nothing at the cone's edge
-                final float edge = Mth.clamp(1 - (across * across + up * up), 0, 1);
+                final float edge = Math.clamp(1 - (across * across + up * up), 0, 1);
                 if (edge <= 0) {
                     continue;
                 }

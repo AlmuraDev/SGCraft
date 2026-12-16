@@ -26,7 +26,6 @@
 package com.almuradev.sgcraft.mod.mixin.client;
 
 import com.almuradev.sgcraft.mod.client.obelisk.BeamEffects;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import org.spongepowered.asm.mixin.Mixin;
@@ -39,10 +38,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Hud.class)
 abstract class HudMixin {
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;"
-            + "Lnet/minecraft/client/DeltaTracker;)V", at = @At("TAIL"))
-    private void sgcraft$beamFlash(final GuiGraphicsExtractor graphics, final DeltaTracker delta,
-            final CallbackInfo callback) {
+    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("TAIL"))
+    private void sgcraft$beamFlash(final GuiGraphicsExtractor graphics, final CallbackInfo callback) {
         BeamEffects.extract(graphics);
     }
 }

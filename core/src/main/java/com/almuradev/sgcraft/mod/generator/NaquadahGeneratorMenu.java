@@ -75,7 +75,7 @@ public final class NaquadahGeneratorMenu extends AbstractContainerMenu {
         this.data = data;
         for (int slot = 0; slot < NaquadahGeneratorBlockEntity.SLOTS; slot++) {
             this.addSlot(new Slot(fuel, slot, NaquadahGeneratorMenu.FUEL_X + (slot % 2) * 18,
-                    NaquadahGeneratorMenu.FUEL_Y + (slot / 2) * 18) {
+                    NaquadahGeneratorMenu.FUEL_Y + (slot / 2) * 18, Slot.Section.FUEL) {
                 @Override
                 public boolean mayPlace(final ItemStack stack) {
                     return NaquadahGeneratorBlockEntity.fuelValue(stack) > 0;

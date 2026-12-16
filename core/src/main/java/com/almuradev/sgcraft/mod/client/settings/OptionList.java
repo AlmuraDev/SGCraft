@@ -122,8 +122,7 @@ final class OptionList extends ContainerObjectSelectionList<OptionList.Entry> {
         }
 
         @Override
-        public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                final boolean hovered, final float a) {
+        public void extractContent(final GuiGraphicsExtractor graphics, final boolean hovered) {
             graphics.text(OptionList.this.font, this.text, this.getContentX(), this.getContentY() + 8, 0xFFFFC040);
         }
 
@@ -163,13 +162,14 @@ final class OptionList extends ContainerObjectSelectionList<OptionList.Entry> {
         }
 
         @Override
-        public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                final boolean hovered, final float a) {
+        public void extractContent(final GuiGraphicsExtractor graphics, final boolean hovered) {
+            final int mouseX = graphics.mouseX();
+            final int mouseY = graphics.mouseY();
             final boolean pending = !this.item.now().equals(this.item.next());
             graphics.text(OptionList.this.font, this.name, this.getContentX(), this.getContentY() + 6,
                     this.item.unsaved() ? 0xFF60FFFF : pending ? 0xFFFFFF60 : 0xFFFFFFFF);
             this.widget.setPosition(this.getContentRight() - OptionList.WIDGET_WIDTH, this.getContentY());
-            this.widget.extractRenderState(graphics, mouseX, mouseY, a);
+            this.widget.extractRenderState(graphics);
             if (hovered && mouseX < this.widget.getX()) {
                 graphics.setTooltipForNextFrame(OptionList.this.font.split(OptionList.tooltip(this.item), 200),
                         mouseX, mouseY);

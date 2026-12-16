@@ -73,7 +73,7 @@ public final class PowerUnitMenu extends AbstractContainerMenu {
         super(PowerUnitMenu.TYPE, id);
         this.battery = battery;
         this.data = data;
-        this.addSlot(new Slot(battery, 0, PowerUnitMenu.BATTERY_X, PowerUnitMenu.BATTERY_Y) {
+        this.addSlot(new Slot(battery, 0, PowerUnitMenu.BATTERY_X, PowerUnitMenu.BATTERY_Y, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(final ItemStack stack) {
                 return stack.is(SGItems.BATTERY);

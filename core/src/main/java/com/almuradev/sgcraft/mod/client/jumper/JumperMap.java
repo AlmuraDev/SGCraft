@@ -121,7 +121,7 @@ final class JumperMap {
                 JumperMap.start(position);
             }
         }
-        final int size = Mth.clamp(Math.round(JumperMap.RADIUS * 2 * pixels), 32, JumperMap.MOST_PIXELS);
+        final int size = Math.clamp(Math.round(JumperMap.RADIUS * 2 * pixels), 32, JumperMap.MOST_PIXELS);
         final long now = System.nanoTime();
         if (size != JumperMap.paintedSize || now - JumperMap.paintedAt >= JumperMap.PAINT_NANOS) {
             JumperMap.paint(JumperMap.CANVAS.pixels(size, size), size, size / (JumperMap.RADIUS * 2F), position, yaw,
@@ -285,14 +285,14 @@ final class JumperMap {
         if (color == 0) {
             return JumperMap.UNKNOWN;
         }
-        return JumperMap.shade(0xFF000000 | color, 1 + Mth.clamp((top - height) / (float) JumperMap.RELIEF, -1, 1)
+        return JumperMap.shade(0xFF000000 | color, 1 + Math.clamp((top - height) / (float) JumperMap.RELIEF, -1, 1)
                 * 0.25F);
     }
 
     private static int shade(final int color, final float brightness) {
-        final int red = Mth.clamp(Math.round((color >> 16 & 0xFF) * brightness), 0, 255);
-        final int green = Mth.clamp(Math.round((color >> 8 & 0xFF) * brightness), 0, 255);
-        final int blue = Mth.clamp(Math.round((color & 0xFF) * brightness), 0, 255);
+        final int red = Math.clamp(Math.round((color >> 16 & 0xFF) * brightness), 0, 255);
+        final int green = Math.clamp(Math.round((color >> 8 & 0xFF) * brightness), 0, 255);
+        final int blue = Math.clamp(Math.round((color & 0xFF) * brightness), 0, 255);
         return color & 0xFF000000 | red << 16 | green << 8 | blue;
     }
 }

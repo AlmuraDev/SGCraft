@@ -29,6 +29,7 @@ import com.almuradev.sgcraft.mod.SGClock;
 import com.almuradev.sgcraft.mod.block.entity.SGBlockEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -219,7 +220,7 @@ public final class AsgardObeliskBlockEntity extends BlockEntity implements Confi
 
     // Clients hear only when its gem should shine; who may use it is the server's business
     @Override
-    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(final HolderGetter.Provider registries) {
         final CompoundTag tag = new CompoundTag();
         tag.putLong("beam_start", this.beamStart);
         return tag;

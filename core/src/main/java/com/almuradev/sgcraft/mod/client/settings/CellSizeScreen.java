@@ -146,9 +146,8 @@ final class CellSizeScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         final int center = this.width / 2;
         final int top = this.height / 2 - 30;
         graphics.centeredText(this.font, this.title, center, top - 34, 0xFFFFFFFF);

@@ -32,13 +32,8 @@ dependencies {
     // Its core and SPI too, which the screen SGCraft hosts Strata screens in extends
     compileOnly("org.inspirenxe:strata-spi:${strata_version}")
     compileOnly("org.inspirenxe:strata-core:${strata_version}")
-    compileOnly("org.inspirenxe:strata-minecraft-neoforge:${strata_version}") {
-        transitive = false
-        // Published for NeoForge, but written against vanilla classes alone, so core and Fabric compile against it too
-        attributes {
-            attribute(Attribute.of('io.github.mcgradleconventions.loader', String), 'neoforge')
-        }
-    }
+    // Built for NeoForge, but written against vanilla classes alone, so core and Fabric compile against it too
+    compileOnly(files(rootProject.file("libs/strata-minecraft-neoforge-${strata_minecraft_version}.jar")))
     minecraft("com.mojang:minecraft:${minecraft_version}")
     implementation("net.fabricmc:fabric-loader:${fabric_loader_version}")
     implementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")

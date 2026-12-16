@@ -557,9 +557,9 @@ public final class PuddleJumperEntity extends VehicleEntity {
             final float climb = (float) (this.getY() - this.yo);
             final float along = (float) Math.min(1, Math.hypot(this.getX() - this.xo, this.getZ() - this.zo)
                     / PuddleJumperEntity.TILT_SPEED);
-            this.bank += (Mth.clamp(this.turned * PuddleJumperEntity.BANK, -PuddleJumperEntity.MAX_BANK,
+            this.bank += (Math.clamp(this.turned * PuddleJumperEntity.BANK, -PuddleJumperEntity.MAX_BANK,
                     PuddleJumperEntity.MAX_BANK) - this.bank) * PuddleJumperEntity.EASE;
-            this.tilt += (Mth.clamp(climb * PuddleJumperEntity.TILT, -PuddleJumperEntity.MAX_TILT,
+            this.tilt += (Math.clamp(climb * PuddleJumperEntity.TILT, -PuddleJumperEntity.MAX_TILT,
                     PuddleJumperEntity.MAX_TILT) * along - this.tilt) * PuddleJumperEntity.EASE;
         }
         if (this.level() instanceof final ServerLevel level) {
@@ -745,7 +745,7 @@ public final class PuddleJumperEntity extends VehicleEntity {
                 level.getServer().getPlayerList().getViewDistance()));
         // The square reaches about twice its radius out ahead, its middle a radius out
         final int ahead = Mth.ceil(speed * PuddleJumperEntity.LOAD_AHEAD_TICKS / SectionPos.SECTION_SIZE);
-        final int radius = Mth.clamp(ahead / 2 + 2, PuddleJumperEntity.LOAD_LEAST, most);
+        final int radius = Math.clamp(ahead / 2 + 2, PuddleJumperEntity.LOAD_LEAST, most);
         final Direction front = gate.orientation().front();
         final BlockPos middle = gate.position().pos().offset(front.getStepX() * (radius - 1) * SectionPos.SECTION_SIZE,
                 0, front.getStepZ() * (radius - 1) * SectionPos.SECTION_SIZE);
@@ -1021,7 +1021,7 @@ public final class PuddleJumperEntity extends VehicleEntity {
     /** Sets how much gate energy the cloak generator holds, up to its capacity; only on the server. */
     public void setGeneratorEnergy(final double energy) {
         final double capacity = JumperSettings.current().generatorCapacity();
-        this.generator = Mth.clamp(energy, 0, capacity);
+        this.generator = Math.clamp(energy, 0, Math.max(0, capacity));
         final float share = (float) (this.generator / capacity);
         // Told in steps, but always told once it is empty or full
         final float told = share <= 0 || share >= 1 ? share
@@ -1146,7 +1146,7 @@ public final class PuddleJumperEntity extends VehicleEntity {
         if (way.lengthSqr() < 1.0E-6) {
             way = new Vec3(0, -1, 0);
         }
-        final float strength = (float) Mth.clamp(cost / Math.max(1, settings.generatorCapacity()) * 8, 0.25, 1);
+        final float strength = (float) Math.clamp(cost / Math.max(1, settings.generatorCapacity()) * 8, 0.25, 1);
         SGNetwork.sendNear(this, new JumperPayloads.ShieldHit(this.getId(), way.normalize().toVector3f(), strength,
                 collapsed));
         this.playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1, 1.4F + this.random.nextFloat() * 0.3F);
@@ -1196,7 +1196,7 @@ public final class PuddleJumperEntity extends VehicleEntity {
     // for; any sideways drift from turning dies away, and climbing and descending ease in and out as well
     private void fly(final JumperInput input) {
         // The keys, or the pilot's look while they steer by it, both together no more than a full turn
-        final float turn = Mth.clamp((input.left() ? 1 : 0) - (input.right() ? 1 : 0) + input.steer(), -1, 1);
+        final float turn = Math.clamp((input.left() ? 1 : 0) - (input.right() ? 1 : 0) + input.steer(), -1, 1);
         // Turning left, from above, is turning anticlockwise, which takes from Minecraft's yaw
         this.turnRate = this.turnRate * PuddleJumperEntity.TURN_DRAG - turn * PuddleJumperEntity.TURN;
         if (Math.abs(this.turnRate) < 0.01F) {
@@ -1331,8 +1331,7 @@ public final class PuddleJumperEntity extends VehicleEntity {
 
     // It flies, so it never falls, and nor do its riders
     @Override
-    protected void checkFallDamage(final double ya, final boolean onGround, final BlockState onState,
-            final BlockPos pos) {
+    protected void checkFallDamage(final boolean onGround, final BlockState onState, final BlockPos pos) {
         this.resetFallDistance();
     }
 
@@ -1539,7 +1538,7 @@ public final class PuddleJumperEntity extends VehicleEntity {
         final float body = this.getYRot() + this.seatOf(passenger).facing();
         passenger.setYBodyRot(body);
         final float delta = Mth.wrapDegrees(passenger.getYRot() - body);
-        final float clamped = Mth.clamp(delta, -105.0F, 105.0F);
+        final float clamped = Math.clamp(delta, -105.0F, 105.0F);
         passenger.setYRot(passenger.getYRot() + clamped - delta);
         return clamped - delta;
     }

@@ -40,8 +40,8 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.coordinates.ColumnPosArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -98,14 +98,14 @@ final class SGOreCommands {
         ore.then(Commands.literal("worlds")
                 .then(Commands.literal("add")
                         .then(Commands.argument("pattern", StringArgumentType.greedyString())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(Stream.concat(
+                                .suggests((context, builder) -> SuggestionContext.suggest(Stream.concat(
                                         Stream.of("*"), context.getSource().getServer().levelKeys().stream()
                                                 .map(world -> world.identifier().toString())
                                                 .flatMap(id -> Stream.of(id, "!" + id))), builder))
                                 .executes(context -> SGOreCommands.world(context, true))))
                 .then(Commands.literal("remove")
                         .then(Commands.argument("pattern", StringArgumentType.greedyString())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                .suggests((context, builder) -> SuggestionContext.suggest(
                                         NaquadahOre.settings().worlds(), builder))
                                 .executes(context -> SGOreCommands.world(context, false)))));
         final ChunkFinder here = context -> ChunkPos.containing(BlockPos.containing(

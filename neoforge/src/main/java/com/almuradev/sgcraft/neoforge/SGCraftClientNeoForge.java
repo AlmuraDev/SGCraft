@@ -70,9 +70,23 @@ import com.almuradev.sgcraft.mod.power.PowerUnitMenu;
 import com.almuradev.sgcraft.mod.rings.RingPlatformMenu;
 import com.almuradev.sgcraft.mod.shield.CityShieldMenu;
 import com.almuradev.sgcraft.mod.zpm.ZpmMenu;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -82,12 +96,13 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterFeatureRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+import java.util.Objects;
 
 /**
  * Sets up the client: the gate renderer, and the renderer that draws gates' parts.
@@ -98,22 +113,53 @@ public final class SGCraftClientNeoForge {
     private SGCraftClientNeoForge() {
     }
 
+    /**
+     * Renderers, menu screens and item renderers are client registries, each entry named as the block entity type,
+     * entity type or menu type it is for; NeoForge fills them after the common registries, so the types are known.
+     */
     @SubscribeEvent
-    public static void registerRenderers(final EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(SGBlockEntityTypes.STARGATE_BASE, StargateBaseRenderer::new);
-        event.registerBlockEntityRenderer(SGBlockEntityTypes.DHD, DhdRenderer::new);
-        event.registerBlockEntityRenderer(SGBlockEntityTypes.NAQUADAH_GENERATOR, GeneratorRenderer::new);
-        event.registerBlockEntityRenderer(SGBlockEntityTypes.ASGARD_OBELISK, ObeliskRenderer::new);
-        event.registerBlockEntityRenderer(SGBlockEntityTypes.RING_PLATFORM, RingPlatformRenderer::new);
-        event.registerBlockEntityRenderer(SGBlockEntityTypes.MALP_CONSOLE, MalpConsoleRenderer::new);
-        event.registerBlockEntityRenderer(SGBlockEntityTypes.DIALING_COMPUTER, DialingComputerRenderer::new);
-        event.registerBlockEntityRenderer(SGBlockEntityTypes.CITY_SHIELD, CityShieldRenderer::new);
-        // The iris's plates are unseen; the iris itself is drawn with its gate
-        event.registerEntityRenderer(SGEntityTypes.IRIS_PLATE, NoopRenderer::new);
-        event.registerEntityRenderer(SGEntityTypes.SEAT, NoopRenderer::new);
-        event.registerEntityRenderer(SGEntityTypes.MALP, MalpRenderer::new);
-        event.registerEntityRenderer(SGEntityTypes.PUDDLE_JUMPER, JumperRenderer::new);
-        event.registerEntityRenderer(SGEntityTypes.DRONE, DroneRenderer::new);
+    public static void registerClientRegistries(final RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, helper -> {
+            SGCraftClientNeoForge.renderer(helper, SGBlockEntityTypes.STARGATE_BASE, StargateBaseRenderer::new);
+            SGCraftClientNeoForge.renderer(helper, SGBlockEntityTypes.DHD, DhdRenderer::new);
+            SGCraftClientNeoForge.renderer(helper, SGBlockEntityTypes.NAQUADAH_GENERATOR, GeneratorRenderer::new);
+            SGCraftClientNeoForge.renderer(helper, SGBlockEntityTypes.ASGARD_OBELISK, ObeliskRenderer::new);
+            SGCraftClientNeoForge.renderer(helper, SGBlockEntityTypes.RING_PLATFORM, RingPlatformRenderer::new);
+            SGCraftClientNeoForge.renderer(helper, SGBlockEntityTypes.MALP_CONSOLE, MalpConsoleRenderer::new);
+            SGCraftClientNeoForge.renderer(helper, SGBlockEntityTypes.DIALING_COMPUTER, DialingComputerRenderer::new);
+            SGCraftClientNeoForge.renderer(helper, SGBlockEntityTypes.CITY_SHIELD, CityShieldRenderer::new);
+        });
+        event.register(ClientRegistries.ENTITY_RENDERER, helper -> {
+            // The iris's plates are unseen; the iris itself is drawn with its gate
+            SGCraftClientNeoForge.entity(helper, SGEntityTypes.IRIS_PLATE, NoopRenderer::new);
+            SGCraftClientNeoForge.entity(helper, SGEntityTypes.SEAT, NoopRenderer::new);
+            SGCraftClientNeoForge.entity(helper, SGEntityTypes.MALP, MalpRenderer::new);
+            SGCraftClientNeoForge.entity(helper, SGEntityTypes.PUDDLE_JUMPER, JumperRenderer::new);
+            SGCraftClientNeoForge.entity(helper, SGEntityTypes.DRONE, DroneRenderer::new);
+        });
+        event.register(ClientRegistries.MENU_SCREEN, SGCraftClientNeoForge::registerScreens);
+        event.register(ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, helper -> {
+            helper.register(DhdItemRenderer.TYPE, DhdItemRenderer.Unbaked.CODEC);
+            helper.register(GeneratorItemRenderer.TYPE, GeneratorItemRenderer.Unbaked.CODEC);
+            helper.register(ObeliskItemRenderer.TYPE, ObeliskItemRenderer.Unbaked.CODEC);
+        });
+    }
+
+    private static <T extends BlockEntity, S extends BlockEntityRenderState> void renderer(
+            final RegisterEvent.RegisterHelper<BlockEntityRendererProvider<?, ?>> helper,
+            final BlockEntityType<? extends T> type, final BlockEntityRendererProvider<T, S> provider) {
+        helper.register(Objects.requireNonNull(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type)), provider);
+    }
+
+    private static <T extends Entity> void entity(final RegisterEvent.RegisterHelper<EntityRendererProvider<?>> helper,
+            final EntityType<? extends T> type, final EntityRendererProvider<T> provider) {
+        helper.register(Objects.requireNonNull(BuiltInRegistries.ENTITY_TYPE.getKey(type)), provider);
+    }
+
+    private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void screen(
+            final RegisterEvent.RegisterHelper<MenuScreens.ScreenConstructor<?, ?>> helper,
+            final MenuType<? extends M> type, final MenuScreens.ScreenConstructor<M, U> constructor) {
+        helper.register(Objects.requireNonNull(BuiltInRegistries.MENU.getKey(type)), constructor);
     }
 
     @SubscribeEvent
@@ -121,18 +167,18 @@ public final class SGCraftClientNeoForge {
         event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, JumperHud.ID,
                 JumperHud::extract);
         // Aboard a jumper, the hotbar is drawn as its panels are
-        event.wrapLayer(VanillaGuiLayers.HOTBAR, hotbar -> (graphics, deltaTracker) -> {
-            if (!JumperHud.extractHotbar(graphics, deltaTracker)) {
-                hotbar.render(graphics, deltaTracker);
+        event.wrapLayer(VanillaGuiLayers.HOTBAR, hotbar -> graphics -> {
+            if (!JumperHud.extractHotbar(graphics)) {
+                hotbar.render(graphics);
             }
         });
         // and the player's own bars on its console, in place of the game's
         for (final Identifier bar : new Identifier[] {VanillaGuiLayers.PLAYER_HEALTH, VanillaGuiLayers.ARMOR_LEVEL,
                 VanillaGuiLayers.FOOD_LEVEL, VanillaGuiLayers.AIR_LEVEL, VanillaGuiLayers.CONTEXTUAL_INFO_BAR_BACKGROUND,
                 VanillaGuiLayers.CONTEXTUAL_INFO_BAR, VanillaGuiLayers.EXPERIENCE_LEVEL}) {
-            event.wrapLayer(bar, layer -> (graphics, deltaTracker) -> {
+            event.wrapLayer(bar, layer -> graphics -> {
                 if (!JumperHud.vitalsShown()) {
-                    layer.render(graphics, deltaTracker);
+                    layer.render(graphics);
                 }
             });
         }
@@ -175,37 +221,30 @@ public final class SGCraftClientNeoForge {
                 submit.getPoseStack(), submit.getSubmitNodeCollector(), submit.getLevelRenderState()));
     }
 
-    @SubscribeEvent
-    public static void registerScreens(final RegisterMenuScreensEvent event) {
-        event.register(DhdFuelMenu.TYPE, DhdFuelScreen::new);
-        event.register(GateBaseMenu.TYPE, GateBaseScreen::new);
-        event.register(PowerUnitMenu.TYPE, PowerUnitScreen::new);
-        event.<NaquadahGeneratorMenu, AbstractContainerScreen<NaquadahGeneratorMenu>>register(
+    private static void registerScreens(
+            final RegisterEvent.RegisterHelper<MenuScreens.ScreenConstructor<?, ?>> event) {
+        SGCraftClientNeoForge.screen(event, DhdFuelMenu.TYPE, DhdFuelScreen::new);
+        SGCraftClientNeoForge.screen(event, GateBaseMenu.TYPE, GateBaseScreen::new);
+        SGCraftClientNeoForge.screen(event, PowerUnitMenu.TYPE, PowerUnitScreen::new);
+        SGCraftClientNeoForge.<NaquadahGeneratorMenu, AbstractContainerScreen<NaquadahGeneratorMenu>>screen(event,
                 NaquadahGeneratorMenu.TYPE, (menu, inventory, title) -> StrataScreens.enabled()
                         ? StrataViews.generator(menu, inventory, title) : new GeneratorScreen(menu, inventory, title));
-        event.<RingPlatformMenu, AbstractContainerScreen<RingPlatformMenu>>register(
+        SGCraftClientNeoForge.<RingPlatformMenu, AbstractContainerScreen<RingPlatformMenu>>screen(event,
                 RingPlatformMenu.TYPE, (menu, inventory, title) -> StrataScreens.enabled()
                         ? StrataViews.ringPlatform(menu, inventory, title)
                                 : new RingPlatformScreen(menu, inventory, title));
-        event.register(BatteryChargerMenu.TYPE, BatteryChargerScreen::new);
-        event.register(MalpMenu.TYPE, MalpScreen::new);
-        event.<ZpmMenu, AbstractContainerScreen<ZpmMenu>>register(
+        SGCraftClientNeoForge.screen(event, BatteryChargerMenu.TYPE, BatteryChargerScreen::new);
+        SGCraftClientNeoForge.screen(event, MalpMenu.TYPE, MalpScreen::new);
+        SGCraftClientNeoForge.<ZpmMenu, AbstractContainerScreen<ZpmMenu>>screen(event,
                 ZpmMenu.SINGLE, (menu, inventory, title) -> StrataScreens.enabled()
                         ? StrataViews.zpm(menu, inventory, title) : new ZpmScreen(menu, inventory, title));
-        event.<ZpmMenu, AbstractContainerScreen<ZpmMenu>>register(
+        SGCraftClientNeoForge.<ZpmMenu, AbstractContainerScreen<ZpmMenu>>screen(event,
                 ZpmMenu.HUB, (menu, inventory, title) -> StrataScreens.enabled()
                         ? StrataViews.zpm(menu, inventory, title) : new ZpmScreen(menu, inventory, title));
-        event.<CityShieldMenu, AbstractContainerScreen<CityShieldMenu>>register(
+        SGCraftClientNeoForge.<CityShieldMenu, AbstractContainerScreen<CityShieldMenu>>screen(event,
                 CityShieldMenu.TYPE, (menu, inventory, title) -> StrataScreens.enabled()
                         ? StrataViews.cityShield(menu, inventory, title)
                                 : new CityShieldScreen(menu, inventory, title));
-    }
-
-    @SubscribeEvent
-    public static void registerItemRenderers(final RegisterSpecialModelRendererEvent event) {
-        event.register(DhdItemRenderer.TYPE, DhdItemRenderer.Unbaked.CODEC);
-        event.register(GeneratorItemRenderer.TYPE, GeneratorItemRenderer.Unbaked.CODEC);
-        event.register(ObeliskItemRenderer.TYPE, ObeliskItemRenderer.Unbaked.CODEC);
     }
 
     @SubscribeEvent

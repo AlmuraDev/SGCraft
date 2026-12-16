@@ -165,7 +165,7 @@ public final class EventHorizonBlock extends Block implements LiquidBlockContain
     // must stand in front, where there is room for the fluid
     @Override
     public boolean canPlaceLiquid(final @Nullable LivingEntity user, final BlockGetter level, final BlockPos pos,
-            final BlockState state, final Fluid type) {
+            final BlockState state, final FluidState fluidState) {
         if (!state.getValue(EventHorizonBlock.SENDING)) {
             return false;
         }

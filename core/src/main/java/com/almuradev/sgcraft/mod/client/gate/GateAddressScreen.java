@@ -30,9 +30,9 @@ package com.almuradev.sgcraft.mod.client.gate;
 import com.almuradev.sgcraft.mod.SGCraft;
 import com.almuradev.sgcraft.mod.tool.ToolPayloads.GateInfo;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -74,10 +74,9 @@ public final class GateAddressScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GateAddressScreen.TEXTURE, this.left, this.top, 0, 0,
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, GateAddressScreen.TEXTURE, this.left, this.top, 0, 0,
                 GateAddressPanel.WIDTH, GateAddressScreen.HEIGHT, 256, 128);
         this.panel.draw(graphics, this.font, this.left, this.top, this.title);
     }

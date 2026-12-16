@@ -28,7 +28,7 @@ package com.almuradev.sgcraft.mod.client.gate;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 

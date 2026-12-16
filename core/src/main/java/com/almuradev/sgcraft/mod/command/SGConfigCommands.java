@@ -37,7 +37,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -61,14 +61,14 @@ final class SGConfigCommands {
         return Commands.literal("config").requires(SGPermissions.commandCheck("config"))
                 .executes(context -> SGConfigCommands.list(context.getSource()))
                 .then(Commands.argument("key", StringArgumentType.word())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(SettingsCatalog.all()
+                        .suggests((context, builder) -> SuggestionContext.suggest(SettingsCatalog.all()
                                 .stream().map(Setting::key), builder))
                         .executes(context -> SGConfigCommands.show(context.getSource(),
                                 StringArgumentType.getString(context, "key")))
                         .then(Commands.argument("value", StringArgumentType.greedyString())
                                 .suggests((context, builder) -> {
                                     final String key = StringArgumentType.getString(context, "key");
-                                    return SharedSuggestionProvider.suggest(SettingsCatalog.find(key)
+                                    return SuggestionContext.suggest(SettingsCatalog.find(key)
                                             .map(SGConfigCommands::suggestions).orElse(List.of()), builder);
                                 })
                                 .executes(context -> SGConfigCommands.set(context.getSource(),

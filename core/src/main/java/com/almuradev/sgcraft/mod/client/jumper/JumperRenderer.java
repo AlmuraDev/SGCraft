@@ -179,7 +179,7 @@ public final class JumperRenderer extends EntityRenderer<PuddleJumperEntity, Jum
         state.cloak = entity.cloak(partialTick);
         state.viewerInside = JumperControls.viewerInside(entity);
         super.extractRenderState(entity, state, partialTick);
-        state.shimmer = (float) Mth.clamp(Math.sqrt(Mth.square(entity.getX() - entity.xo)
+        state.shimmer = (float) Math.clamp(Math.sqrt(Mth.square(entity.getX() - entity.xo)
                 + Mth.square(entity.getY() - entity.yo) + Mth.square(entity.getZ() - entity.zo))
                 / JumperRenderer.SHIMMER_SPEED, 0, 1);
         state.time = entity.level().getGameTime() + (double) partialTick;
@@ -248,7 +248,7 @@ public final class JumperRenderer extends EntityRenderer<PuddleJumperEntity, Jum
             // The windows: as they are from outside; from inside, a faint blue tint, so they read as glass without
             // darkening the view or hiding the water and weather beyond, easing from one to the other as the camera
             // crosses into the hull
-            final float inward = (float) Mth.clamp(depth / JumperRenderer.GLASS_FADE, 0, 1);
+            final float inward = (float) Math.clamp(depth / JumperRenderer.GLASS_FADE, 0, 1);
             final int tint = ARGB.color(Math.round(255 * Mth.lerp(inward, 1, JumperRenderer.GLASS_INSIDE)
                     * (1 - hidden)), fromInside ? JumperRenderer.GLASS_TINT : 0xFFFFFF);
             collector.submitModel(this.glass, state, poseStack, this.glass.renderType(JumperRenderer.TEXTURE),
@@ -309,7 +309,7 @@ public final class JumperRenderer extends EntityRenderer<PuddleJumperEntity, Jum
         if (alpha < 0.004F) {
             return;
         }
-        final int tint = ARGB.srgbLerp(Mth.clamp(hidden * 1.5F, 0, 1), 0xFFFFFF, JumperRenderer.CLOAK_TINT);
+        final int tint = ARGB.srgbLerp(Math.clamp(hidden * 1.5F, 0, 1), 0xFFFFFF, JumperRenderer.CLOAK_TINT);
         collector.submitModel(this.model, state, poseStack, RenderTypes.entityTranslucent(JumperRenderer.TEXTURE),
                 state.lightCoords, OverlayTexture.NO_OVERLAY, ARGB.color(alpha, tint), null,
                 hidden < 0.5F ? state.outlineColor : 0);
@@ -325,13 +325,13 @@ public final class JumperRenderer extends EntityRenderer<PuddleJumperEntity, Jum
             final SubmitNodeCollector collector, final CameraRenderState camera, final Vector3f[][] engines,
             final Vec3 eye) {
         final float thrust = state.thrust;
-        final float shown = Mth.clamp(state.pods * 1.5F - 0.5F, 0, 1) * Mth.lerp(thrust, 0.2F, 0.6F);
+        final float shown = Math.clamp(state.pods * 1.5F - 0.5F, 0, 1) * Mth.lerp(thrust, 0.2F, 0.6F);
         final float glow = Mth.lerp(thrust, JumperRenderer.GLOW_SIZE, JumperRenderer.GLOW_FULL) / 2;
         final float bloom = Mth.lerp(thrust, JumperRenderer.BLOOM_SIZE, JumperRenderer.BLOOM_FULL) / 2;
         // The plume grows out behind once the engines pass a third of their thrust
-        final float plume = Mth.clamp((thrust - 0.15F) / 0.85F, 0, 1) * JumperRenderer.PLUME;
+        final float plume = Math.clamp((thrust - 0.15F) / 0.85F, 0, 1) * JumperRenderer.PLUME;
         // Past half thrust the core is drawn over itself again, adding light, so it blazes
-        final float overdrive = Mth.clamp((thrust - 0.5F) * 2, 0, 1) * JumperRenderer.OVERDRIVE;
+        final float overdrive = Math.clamp((thrust - 0.5F) * 2, 0, 1) * JumperRenderer.OVERDRIVE;
         for (final Vector3f[] engine : engines) {
             for (int step = (int) Math.ceil(plume); step >= 0; step--) {
                 final float fade = step == 0 ? 1
@@ -419,7 +419,7 @@ public final class JumperRenderer extends EntityRenderer<PuddleJumperEntity, Jum
     }
 
     private static int dimmed(final int color, final float brightness) {
-        return ARGB.color(Math.round(ARGB.alpha(color) * Mth.clamp(brightness, 0, 1)), color & 0xFFFFFF);
+        return ARGB.color(Math.round(ARGB.alpha(color) * Math.clamp(brightness, 0, 1)), color & 0xFFFFFF);
     }
 
     // The middles of the glows along each beam, from its lamp out, from where the jumper is drawn
@@ -496,7 +496,7 @@ public final class JumperRenderer extends EntityRenderer<PuddleJumperEntity, Jum
                 final float radius = JumperRenderer.beamRadius(along);
                 // Each as bright as the length of beam it covers, which is the same share of its width all along,
                 // so the shaft is even; all fading along the beam, and out to nothing over its last stretch
-                final float close = Mth.clamp((end - along) / fading, 0, 1);
+                final float close = Math.clamp((end - along) / fading, 0, 1);
                 final float brightness = JumperRenderer.BEAM_BRIGHTNESS * (1 - t) * (1 - t) * seen
                         * close * close * (3 - 2 * close);
                 final boolean lens = step == 0;

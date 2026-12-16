@@ -181,9 +181,8 @@ public final class MalpConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(this.font, Component.literal(this.title.getString() + ": " + this.state.name()),
                 this.width / 2, 20, MalpConfigScreen.WHITE);
         graphics.centeredText(this.font, this.state.owner().map(owner -> Component.translatableWithFallback(

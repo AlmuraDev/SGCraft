@@ -44,7 +44,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -122,13 +122,13 @@ public final class SGBlocks {
                 final String name = type.identifier().getPath() + (supergate ? "_supergate" : "_stargate")
                         + "_spawner";
                 SGBlocks.SPAWNERS.add(SGBlocks.register(sink, name, properties -> new GateSpawnerBlock(
-                        properties.sound(SoundType.STONE).mapColor(MapColor.STONE).noLootTable(), type,
+                        properties.sound(BlockSoundSets.STONE).mapColor(MapColor.STONE).noLootTable(), type,
                         supergate)));
             }
         }
         // The Ori supergate comes only as a supergate
         SGBlocks.SPAWNERS.add(SGBlocks.register(sink, "ori_supergate_spawner", properties -> new GateSpawnerBlock(
-                properties.sound(SoundType.STONE).mapColor(MapColor.STONE).noLootTable(), GateTypes.ORI, true)));
+                properties.sound(BlockSoundSets.STONE).mapColor(MapColor.STONE).noLootTable(), GateTypes.ORI, true)));
         // A DHD's model is drawn by its block entity, so the block hides nothing behind it
         SGBlocks.DHD = SGBlocks.register(sink, "dhd",
                 properties -> new DhdBlock(properties.noOcclusion(), GateTypes.MILKY_WAY));
@@ -144,7 +144,7 @@ public final class SGBlocks {
                 properties -> new DhdBlock(properties.noOcclusion(), GateTypes.PEGASUS));
         // Naquadah: ore found deep down, which fuels gates, and a block of its alloy
         SGBlocks.NAQUADAH_ORE = SGBlocks.register(sink, "naquadah_ore", properties -> new DropExperienceBlock(
-                UniformInt.of(2, 5), properties.mapColor(MapColor.STONE).sound(SoundType.STONE).strength(3.0F, 3.0F)));
+                UniformInt.of(2, 5), properties.mapColor(MapColor.STONE).sound(BlockSoundSets.STONE).strength(3.0F, 3.0F)));
         SGBlocks.NAQUADAH_BLOCK = SGBlocks.register(sink, "naquadah_block",
                 properties -> new Block(properties.strength(5.0F, 6.0F)));
         // The original's power unit, as hard as its machines
@@ -152,21 +152,21 @@ public final class SGBlocks {
                 properties -> new PowerUnitBlock(properties.strength(1.5F, 10.0F)));
         // Stone, as 2.2.0's
         SGBlocks.ASGARD_OBELISK = SGBlocks.register(sink, "asgard_obelisk",
-                properties -> new AsgardObeliskBlock(properties.strength(3.0F, 15.0F).sound(SoundType.STONE)
+                properties -> new AsgardObeliskBlock(properties.strength(3.0F, 15.0F).sound(BlockSoundSets.STONE)
                         .mapColor(MapColor.STONE).noOcclusion().pushReaction(PushReaction.IMMOVEABLE), ObeliskKind.HAMMER));
         SGBlocks.ASGARD_OBELISK_KNOTWORK = SGBlocks.register(sink, "asgard_obelisk_knotwork",
-                properties -> new AsgardObeliskBlock(properties.strength(3.0F, 15.0F).sound(SoundType.STONE)
+                properties -> new AsgardObeliskBlock(properties.strength(3.0F, 15.0F).sound(BlockSoundSets.STONE)
                         .mapColor(MapColor.SAND).noOcclusion().pushReaction(PushReaction.IMMOVEABLE),
                         ObeliskKind.KNOTWORK));
         // Goa'uld transport rings: metal platforms, for a floor and for a ceiling, and the panel that starts them
         SGBlocks.RING_PLATFORM = SGBlocks.register(sink, "ring_platform",
-                properties -> new RingPlatformBlock(properties.strength(5.0F, 20.0F).sound(SoundType.METAL)
+                properties -> new RingPlatformBlock(properties.strength(5.0F, 20.0F).sound(BlockSoundSets.METAL)
                         .mapColor(MapColor.METAL).pushReaction(PushReaction.IMMOVEABLE), false));
         SGBlocks.RING_PLATFORM_CEILING = SGBlocks.register(sink, "ring_platform_ceiling",
-                properties -> new RingPlatformBlock(properties.strength(5.0F, 20.0F).sound(SoundType.METAL)
+                properties -> new RingPlatformBlock(properties.strength(5.0F, 20.0F).sound(BlockSoundSets.METAL)
                         .mapColor(MapColor.METAL).pushReaction(PushReaction.IMMOVEABLE), true));
         SGBlocks.RING_PANEL = SGBlocks.register(sink, "ring_panel",
-                properties -> new RingPanelBlock(properties.strength(2.0F).sound(SoundType.METAL)
+                properties -> new RingPanelBlock(properties.strength(2.0F).sound(BlockSoundSets.METAL)
                         .mapColor(MapColor.GOLD).noOcclusion().noCollision()));
         // Iron, as 2.2.0's
         SGBlocks.NAQUADAH_GENERATOR_MK1 = SGBlocks.register(sink, "naquadah_generator_mk1",
@@ -184,7 +184,7 @@ public final class SGBlocks {
                 properties -> new DialingComputerBlock(properties.noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
         SGBlocks.OFFICE_CHAIR = SGBlocks.register(sink, "office_chair",
                 properties -> new OfficeChairBlock(properties.noOcclusion().strength(0.8F, 1.0F)
-                        .sound(SoundType.WOOL).mapColor(MapColor.COLOR_BLACK)));
+                        .sound(BlockSoundSets.WOOL).mapColor(MapColor.COLOR_BLACK)));
         // Turns an SGCraft store's gate energy into FE for other mods
         SGBlocks.ENERGY_CONVERTER = SGBlocks.register(sink, "energy_converter", EnergyConverterBlock::new);
         // The original's shield console, which works the nearest gate's shield, as hard as its machines
@@ -209,7 +209,7 @@ public final class SGBlocks {
         final B block = factory.apply(BlockBehaviour.Properties.of()
                 .setId(key)
                 .mapColor(MapColor.METAL)
-                .sound(SoundType.METAL)
+                .sound(BlockSoundSets.METAL)
                 .strength(1.5F, 6.0F)
                 .requiresCorrectToolForDrops());
         sink.register(key, block);

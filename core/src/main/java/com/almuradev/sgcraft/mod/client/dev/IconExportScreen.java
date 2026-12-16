@@ -210,13 +210,11 @@ public final class IconExportScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
         this.frames++;
         graphics.fill(0, 0, this.width, this.height, this.white ? 0xFFFFFFFF : 0xFF000000);
         final Shot shot = this.shot();

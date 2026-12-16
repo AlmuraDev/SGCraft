@@ -27,7 +27,6 @@ package com.almuradev.sgcraft.mod.client.gate;
 
 import com.almuradev.sgcraft.mod.SGCraft;
 import com.almuradev.sgcraft.mod.mixin.client.RenderTypeInvoker;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -36,18 +35,22 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.LightCoordsUtil;
+import org.jspecify.annotations.Nullable;
 
+import java.util.EnumMap;
 import java.util.IdentityHashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -91,8 +94,22 @@ public final class GateGlow {
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build();
     // The same, for when the game draws translucent things in any order
-    private static final OitPipelineSet OIT = OitPipelineSet.builder("sgcraft_gate_glow",
-            RenderPipeline.builder(GateGlow.SNIPPET).withShaderDefine("OIT_ADDITIVE")).build();
+    private static final Map<OitStage, RenderPipeline> OIT = new EnumMap<>(OitStage.class);
+
+    static {
+        for (final OitStage stage : OitStage.values()) {
+            final RenderPipeline.Snippet stageSnippet = switch (stage) {
+                case DEPTH_BOUNDS -> RenderPipelines.OIT_DEPTH_BOUNDS_SNIPPET;
+                case TRANSMITTANCE -> RenderPipelines.OIT_TRANSMITTANCE_SNIPPET;
+                case ACCUMULATE -> RenderPipelines.OIT_ACCUMULATE_SNIPPET;
+            };
+            GateGlow.OIT.put(stage, RenderPipeline.builder(GateGlow.SNIPPET)
+                    .withShaderDefine("OIT_ADDITIVE")
+                    .withSnippet(stageSnippet)
+                    .withLocation(SGCraft.id("pipeline/oit_" + stage.name().toLowerCase(Locale.ROOT) + "_gate_glow"))
+                    .build());
+        }
+    }
 
     /** The glow round a lit part: bright in the middle, fading softly to nothing. */
     public static final RenderType HALO_TYPE = GateGlow.type("sgcraft_gate_glow", GateGlow.HALO);
@@ -108,8 +125,7 @@ public final class GateGlow {
     }
 
     private static RenderType type(final String name, final Identifier texture) {
-        return RenderTypeInvoker.sgcraft$create(name, RenderSetup.builder(GateGlow.PIPELINE)
-                .setOitPipelines(GateGlow.OIT)
+        return RenderTypeInvoker.sgcraft$create(name, RenderSetup.builder(GateGlow::pipeline)
                 .withTexture("Sampler0", texture)
                 .setTextureTransform(new TextureTransform.OffsetTextureTransform(0, 0))
                 .useLightmap()
@@ -118,12 +134,9 @@ public final class GateGlow {
                 .createRenderSetup());
     }
 
-    /** Compiles the glows' shader, if it isn't yet, while no pass is open. Only call this on the render thread. */
-    public static void prepare() {
-        RenderSystem.getCompiledPipelineNullable(GateGlow.PIPELINE);
-        RenderSystem.getCompiledPipelineNullable(GateGlow.OIT.depthBoundsPipeline());
-        RenderSystem.getCompiledPipelineNullable(GateGlow.OIT.transmittancePipeline());
-        RenderSystem.getCompiledPipelineNullable(GateGlow.OIT.accumulatePipeline());
+    // The glows' shader for a stage of drawing translucent things in any order, or for drawing them in turn
+    private static RenderPipeline pipeline(final @Nullable OitStage stage) {
+        return stage == null ? GateGlow.PIPELINE : GateGlow.OIT.get(stage);
     }
 
     /**

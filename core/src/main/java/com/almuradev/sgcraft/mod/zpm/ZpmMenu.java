@@ -80,7 +80,7 @@ public final class ZpmMenu extends AbstractContainerMenu {
         this.zpms = zpms;
         this.data = data;
         for (int slot = 0; slot < zpms.getContainerSize(); slot++) {
-            this.addSlot(new Slot(zpms, slot, ZpmMenu.SLOT_X + slot * ZpmMenu.SLOT_STEP, ZpmMenu.SLOT_Y) {
+            this.addSlot(new Slot(zpms, slot, ZpmMenu.SLOT_X + slot * ZpmMenu.SLOT_STEP, ZpmMenu.SLOT_Y, Slot.Section.CONTAINER) {
                 @Override
                 public boolean mayPlace(final ItemStack stack) {
                     return ZpmItem.is(stack);

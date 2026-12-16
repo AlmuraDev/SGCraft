@@ -159,7 +159,7 @@ public final class BatteryItem extends Item {
     @Override
     public int getBarWidth(final ItemStack stack) {
         final long capacity = BatteryItem.capacity();
-        return capacity <= 0 ? 0 : Mth.clamp((int) Math.round(BatteryItem.BAR_WIDTH * BatteryItem.energy(stack)
+        return capacity <= 0 ? 0 : Math.clamp((int) Math.round(BatteryItem.BAR_WIDTH * BatteryItem.energy(stack)
                 / capacity), 0, BatteryItem.BAR_WIDTH);
     }
 

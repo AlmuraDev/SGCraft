@@ -34,9 +34,10 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.SkyRenderer;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.data.AtlasIds;
@@ -103,14 +104,14 @@ final class RemoteViewSky implements AutoCloseable {
         final float rainBrightness = 1.0F - atmosphere.rain();
         final float sunAngle = atmosphere.sunAngle() * Mth.DEG_TO_RAD;
         // The dome, whose fog gives the gradient down to the horizon
-        RemoteViewSky.drawPlain(pass, RenderPipelines.SKY, new Matrix4f(view),
+        RemoteViewSky.drawPlain(pass, RemoteViewSky.sky(SkyRenderer.SkyElement.SKY_DISC), new Matrix4f(view),
                 RemoteViewSky.color(atmosphere.skyColor(), 1.0F), this.disc, RemoteViewSky.DISC_VERTICES);
         // Sunrise and sunset, on the side the sun is
         final float glow = (atmosphere.sunriseColor() >>> 24) / 255.0F;
         if (glow > 0.001F) {
             final Matrix4f pose = new Matrix4f(view).rotateX(Mth.HALF_PI)
                     .rotateZ((Mth.sin(sunAngle) < 0.0F ? Mth.PI : 0.0F) + Mth.HALF_PI).scale(1.0F, 1.0F, glow);
-            RemoteViewSky.drawPlain(pass, RenderPipelines.SUNRISE_SUNSET, pose,
+            RemoteViewSky.drawPlain(pass, RemoteViewSky.sky(SkyRenderer.SkyElement.SUNRISE_SUNSET), pose,
                     RemoteViewSky.color(atmosphere.sunriseColor(), glow), this.sunrise,
                     RemoteViewSky.SUNRISE_VERTICES);
         }
@@ -123,7 +124,7 @@ final class RemoteViewSky implements AutoCloseable {
         final float stars = atmosphere.starBrightness() * rainBrightness;
         if (stars > 0.0F) {
             final RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
-            pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.STARS));
+            pass.setPipeline(RenderSystem.getCompiledPipeline(RemoteViewSky.sky(SkyRenderer.SkyElement.STARS), pass.activeSubpass()));
             pass.setUniform("DynamicTransforms", RenderSystem.getDynamicUniforms().writeTransform(
                     new Matrix4f(sky).rotateX(atmosphere.starAngle() * Mth.DEG_TO_RAD),
                     new Vector4f(stars, stars, stars, stars)));
@@ -136,10 +137,10 @@ final class RemoteViewSky implements AutoCloseable {
     private void drawBody(final RenderPass pass, final Matrix4f pose, final float brightness, final GpuBuffer quad,
             final int baseVertex) {
         final RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
-        pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.CELESTIAL));
+        pass.setPipeline(RenderSystem.getCompiledPipeline(RemoteViewSky.sky(SkyRenderer.SkyElement.CELESTIAL), pass.activeSubpass()));
         pass.setUniform("DynamicTransforms", RenderSystem.getDynamicUniforms().writeTransform(pose,
                 new Vector4f(1.0F, 1.0F, 1.0F, brightness)));
-        pass.setUniform("Sampler0", this.celestials.getTextureView(), this.celestials.getSampler());
+        pass.setUniform("Sampler0", this.celestials.getTexture().textureView(), this.celestials.getTexture().sampler());
         pass.setVertexBuffer(0, quad.slice());
         pass.setIndexBuffer(quads.getBuffer(), quads.type());
         pass.drawIndexed(6, 1, 0, baseVertex, 0);
@@ -147,10 +148,14 @@ final class RemoteViewSky implements AutoCloseable {
 
     private static void drawPlain(final RenderPass pass, final RenderPipeline pipeline, final Matrix4f pose,
             final Vector4f color, final GpuBuffer vertices, final int count) {
-        pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+        pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
         pass.setUniform("DynamicTransforms", RenderSystem.getDynamicUniforms().writeTransform(pose, color));
         pass.setVertexBuffer(0, vertices.slice());
         pass.draw(count, 1, 0, 0);
+    }
+
+    private static RenderPipeline sky(final SkyRenderer.SkyElement element) {
+        return RenderPipelines.sky(new RenderPipelines.SkyParameters(element));
     }
 
     private static Vector4f color(final int rgb, final float alpha) {

@@ -65,7 +65,7 @@ abstract class CameraMixin {
         return JumperControls.fov(fov, partialTicks);
     }
 
-    @ModifyReturnValue(method = "getFluidInCamera", at = @At("RETURN"))
+    @ModifyReturnValue(method = "calculateFogType", at = @At("RETURN"))
     private FogType sgcraft$dryInsideJumper(final FogType fog) {
         return fog == FogType.WATER && this.level != null
                 && JumperShelter.inside(this.level, ((Camera) (Object) this).position()) ? FogType.NONE : fog;

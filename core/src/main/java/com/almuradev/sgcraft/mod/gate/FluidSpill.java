@@ -38,7 +38,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
@@ -116,9 +115,9 @@ public record FluidSpill(Fluid fluid, float amount) {
         return shape.openingFloor() + this.amount * (shape.openingTop() - shape.openingFloor());
     }
 
-    /** @return the source of a fluid, such as water for flowing water */
+    /** @return the source of a fluid: since 26.4 flowing water is water, so the fluid itself */
     public static Fluid source(final Fluid fluid) {
-        return fluid instanceof FlowingFluid flowing ? flowing.getSource() : fluid;
+        return fluid;
     }
 
     /** Throws the fluid out of the gate's front for a tick, as particles, for clients to see. */
@@ -189,7 +188,7 @@ public record FluidSpill(Fluid fluid, float amount) {
 
     private boolean isSource(final Level level, final BlockPos pos, final Collection<BlockPos> skip) {
         final FluidState state = level.getFluidState(pos);
-        return state.isSource() && state.getType().isSame(this.fluid) && !skip.contains(pos);
+        return state.isSource() && state.getType() == this.fluid && !skip.contains(pos);
     }
 
     /** @return the top layer of a body of fluid: its sources at the height of the highest */
@@ -214,10 +213,10 @@ public record FluidSpill(Fluid fluid, float amount) {
     }
 
     private ParticleOptions particle(final RandomSource random) {
-        if (this.fluid.is(FluidTags.WATER)) {
+        if (this.fluid.builtInRegistryHolder().is(FluidTags.WATER)) {
             return random.nextInt(3) == 0 ? ParticleTypes.FALLING_WATER : ParticleTypes.SPLASH;
         }
-        if (this.fluid.is(FluidTags.LAVA)) {
+        if (this.fluid.builtInRegistryHolder().is(FluidTags.LAVA)) {
             return random.nextInt(4) == 0 ? ParticleTypes.LAVA : ParticleTypes.FALLING_LAVA;
         }
         // Any other fluid, by its own texture

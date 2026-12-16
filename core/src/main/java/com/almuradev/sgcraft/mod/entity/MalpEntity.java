@@ -285,9 +285,9 @@ public final class MalpEntity extends VehicleEntity implements RemoteViewSource 
 
     /** Pans and tilts the camera by an amount, within its limits. */
     public void aim(final float pan, final float tilt) {
-        this.entityData.set(MalpEntity.MAST_YAW, Mth.clamp(this.mastYaw() + pan, -MalpEntity.MAX_PAN,
+        this.entityData.set(MalpEntity.MAST_YAW, Math.clamp(this.mastYaw() + pan, -MalpEntity.MAX_PAN,
                 MalpEntity.MAX_PAN));
-        this.entityData.set(MalpEntity.MAST_PITCH, Mth.clamp(this.mastPitch() + tilt, -MalpEntity.MAX_TILT,
+        this.entityData.set(MalpEntity.MAST_PITCH, Math.clamp(this.mastPitch() + tilt, -MalpEntity.MAX_TILT,
                 MalpEntity.MAX_TILT));
     }
 
@@ -313,8 +313,8 @@ public final class MalpEntity extends VehicleEntity implements RemoteViewSource 
      * @param turn how fast it turns, from -1 for full left to 1 for full right
      */
     public void drive(final float forward, final float turn) {
-        this.driveForward = Mth.clamp(forward, -1, 1);
-        this.driveTurn = Mth.clamp(turn, -1, 1);
+        this.driveForward = Math.clamp(forward, -1, 1);
+        this.driveTurn = Math.clamp(turn, -1, 1);
         this.driveUntil = this.level().getGameTime() + MalpEntity.DRIVE_TICKS;
     }
 

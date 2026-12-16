@@ -28,8 +28,8 @@ package com.almuradev.sgcraft.mod.client.malp;
 import com.almuradev.sgcraft.mod.SGCraft;
 import com.almuradev.sgcraft.mod.malp.MalpMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -52,16 +52,15 @@ public final class MalpScreen extends AbstractContainerScreen<MalpMenu> {
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, MalpScreen.BACKGROUND, this.leftPos, this.topPos, 0.0F, 0.0F,
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, MalpScreen.BACKGROUND, this.leftPos, this.topPos, 0.0F, 0.0F,
                 MalpScreen.WIDTH, MalpScreen.HEIGHT, 256, 256);
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int xm, final int ym) {
-        super.extractLabels(graphics, xm, ym);
+    protected void extractLabels(final GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         final int battery = this.menu.data().get(MalpMenu.BATTERY);
         final Component charge = this.menu.data().get(MalpMenu.POWER_REQUIRED) == 0
                 ? Component.translatableWithFallback("container.sgcraft.malp.no_power_needed", "Needs no power")

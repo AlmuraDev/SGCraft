@@ -145,7 +145,7 @@ public final class JumperModel extends EntityModel<JumperRenderState> {
     }
 
     private static float smooth(final float t) {
-        final float clamped = Mth.clamp(t, 0, 1);
+        final float clamped = Math.clamp(t, 0, 1);
         return clamped * clamped * (3 - 2 * clamped);
     }
 

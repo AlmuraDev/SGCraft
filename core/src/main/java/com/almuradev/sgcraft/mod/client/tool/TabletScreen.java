@@ -343,9 +343,8 @@ public final class TabletScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(this.font, this.title, this.width / 2, 8, 0xFFFFFFFF);
         final Component near = this.state.near().<Component>map(gate -> Component.translatableWithFallback(
                 "screen.sgcraft.tablet.near", "Near you: %s, %s", gate.address().isEmpty() ? "?" : gate.address(),
@@ -383,6 +382,8 @@ public final class TabletScreen extends Screen {
         }
 
         void fill(final List<TabletGateInfo> gates, final int selected) {
+            // Where it was scrolled to stays, rather than going back to the chosen row as choosing it would
+            final double scrolled = this.scrollAmount();
             this.clearEntries();
             for (int i = 0; i < gates.size(); i++) {
                 final Row row = new Row(gates.get(i), i);
@@ -391,11 +392,19 @@ public final class TabletScreen extends Screen {
                     this.setSelected(row);
                 }
             }
+            this.setScrollAmount(scrolled);
         }
 
         @Override
         public int getRowWidth() {
             return this.getWidth() - 12;
+        }
+
+        // Its scroll bar is drawn just past its right edge, where a screen hands it no clicks; it takes them there too,
+        // so the bar can be pressed and dragged
+        @Override
+        public boolean isMouseOver(final double x, final double y) {
+            return super.isMouseOver(x, y) || this.scrollable() && this.isOverScrollbar(x, y);
         }
 
         final class Row extends ObjectSelectionList.Entry<Row> {
@@ -414,8 +423,7 @@ public final class TabletScreen extends Screen {
             }
 
             @Override
-            public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                    final boolean hovered, final float a) {
+            public void extractContent(final GuiGraphicsExtractor graphics, final boolean hovered) {
                 final TabletScreen screen = TabletScreen.this;
                 graphics.text(screen.font, this.gate.name(), this.getContentX() + 2, this.getContentY() + 1,
                         0xFFFFFFFF);
@@ -451,6 +459,8 @@ public final class TabletScreen extends Screen {
         }
 
         void fill(final List<BookEntry> entries, final String selected) {
+            // Where it was scrolled to stays, rather than going back to the chosen row as choosing it would
+            final double scrolled = this.scrollAmount();
             this.clearEntries();
             for (final BookEntry entry : entries) {
                 final Row row = new Row(entry);
@@ -459,11 +469,19 @@ public final class TabletScreen extends Screen {
                     this.setSelected(row);
                 }
             }
+            this.setScrollAmount(scrolled);
         }
 
         @Override
         public int getRowWidth() {
             return this.getWidth() - 12;
+        }
+
+        // Its scroll bar is drawn just past its right edge, where a screen hands it no clicks; it takes them there too,
+        // so the bar can be pressed and dragged
+        @Override
+        public boolean isMouseOver(final double x, final double y) {
+            return super.isMouseOver(x, y) || this.scrollable() && this.isOverScrollbar(x, y);
         }
 
         final class Row extends ObjectSelectionList.Entry<Row> {
@@ -480,8 +498,7 @@ public final class TabletScreen extends Screen {
             }
 
             @Override
-            public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                    final boolean hovered, final float a) {
+            public void extractContent(final GuiGraphicsExtractor graphics, final boolean hovered) {
                 final TabletScreen screen = TabletScreen.this;
                 graphics.text(screen.font, this.entry.name(), this.getContentX() + 2, this.getContentY() + 1,
                         0xFFFFFFFF);

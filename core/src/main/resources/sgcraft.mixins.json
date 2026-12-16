@@ -15,6 +15,7 @@
         "MobMixin",
         "NaturalSpawnerMixin",
         "PlayerMixin",
+        "PoiTypesInvoker",
         "ScatteredFeaturePieceAccessor",
         "ServerChunkCacheMixin",
         "ServerEntityMixin",

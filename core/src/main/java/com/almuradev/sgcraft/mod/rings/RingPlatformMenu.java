@@ -71,7 +71,7 @@ public final class RingPlatformMenu extends AbstractContainerMenu {
         this.data = data;
         for (int slot = 0; slot < RingPlatformBlockEntity.SLOTS; slot++) {
             this.addSlot(new Slot(fuel, slot, RingPlatformMenu.FUEL_X + (slot % 2) * 18,
-                    RingPlatformMenu.FUEL_Y + (slot / 2) * 18) {
+                    RingPlatformMenu.FUEL_Y + (slot / 2) * 18, Slot.Section.FUEL) {
                 @Override
                 public boolean mayPlace(final ItemStack stack) {
                     return RingPlatformBlockEntity.isFuel(stack);

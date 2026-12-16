@@ -36,7 +36,7 @@ import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -45,7 +45,7 @@ import net.minecraft.client.renderer.feature.FeatureRenderer;
 import net.minecraft.client.renderer.feature.FeatureRendererType;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
 import net.minecraft.client.renderer.oit.OitStage;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
@@ -95,11 +95,10 @@ public final class GateFeatureRenderer implements FeatureRenderer<GateFeatureRen
             .build();
 
     private final ByteBuffer constants = MemoryUtil.memCalloc(GateFeatureRenderer.CONSTANTS_SIZE);
-    // The shader, the view's turn and the parts' textures for this frame, found while the frame is prepared: the
-    // shader is compiled and a texture uploaded when first asked for, which can't happen once a pass is open
-    private @Nullable CompiledRenderPipeline pipeline;
+    // The view's turn and the parts' textures for this frame, found while the frame is prepared: a texture is
+    // uploaded when first asked for, which can't happen once a pass is open
     private @Nullable GpuBufferSlice transforms;
-    private final Map<Identifier, AbstractTexture> textures = new HashMap<>();
+    private final Map<Identifier, TextureHandle> textures = new HashMap<>();
     private boolean failed;
 
     /**
@@ -134,7 +133,6 @@ public final class GateFeatureRenderer implements FeatureRenderer<GateFeatureRen
 
     @Override
     public void beginPrepare(final FeatureFrameContext context) {
-        this.pipeline = null;
         this.transforms = null;
         this.textures.clear();
     }
@@ -145,16 +143,6 @@ public final class GateFeatureRenderer implements FeatureRenderer<GateFeatureRen
         if (this.failed) {
             return;
         }
-        if (this.pipeline == null) {
-            this.pipeline = RenderSystem.getCompiledPipelineNullable(GateFeatureRenderer.PIPELINE);
-            if (this.pipeline == null) {
-                this.failed = true;
-                SGCraft.LOG.error("Couldn't compile the gate shader, so gates won't be drawn");
-                return;
-            }
-        }
-        // The glows drawn over gates use a shader of their own, which mustn't be compiled once their pass is open
-        GateGlow.prepare();
         if (this.transforms == null) {
             this.transforms = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy());
         }
@@ -167,9 +155,15 @@ public final class GateFeatureRenderer implements FeatureRenderer<GateFeatureRen
     public void executeGroup(final FeatureFrameContext context, final @Nullable OitStage stage,
             final RenderPass renderPass, final int groupIndex, final List<Submit> submits,
             final boolean strictlyOrdered) {
-        final CompiledRenderPipeline pipeline = this.pipeline;
         final GpuBufferSlice transforms = this.transforms;
-        if (this.failed || pipeline == null || transforms == null || submits.isEmpty()) {
+        if (this.failed || transforms == null || submits.isEmpty()) {
+            return;
+        }
+        final CompiledRenderPipeline pipeline = RenderSystem.getCompiledPipelineNullable(GateFeatureRenderer.PIPELINE,
+                renderPass.activeSubpass());
+        if (pipeline == null) {
+            this.failed = true;
+            SGCraft.LOG.error("Couldn't compile the gate shader, so gates won't be drawn");
             return;
         }
         renderPass.pushDebugGroup(() -> "SGCraft gates");
@@ -181,11 +175,11 @@ public final class GateFeatureRenderer implements FeatureRenderer<GateFeatureRen
         Identifier bound = null;
         for (final Submit submit : submits) {
             if (!submit.texture.equals(bound)) {
-                final AbstractTexture texture = this.textures.get(submit.texture);
+                final TextureHandle texture = this.textures.get(submit.texture);
                 if (texture == null) {
                     continue;
                 }
-                renderPass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());
+                renderPass.setUniform("Sampler0", texture.textureView(), texture.sampler());
                 bound = submit.texture;
             }
             this.pushConstants(renderPass, submit);

@@ -64,7 +64,7 @@ public final class CityShieldMenu extends AbstractContainerMenu {
         AbstractContainerMenu.checkContainerSize(zpms, CityShieldMenu.SLOTS);
         this.zpms = zpms;
         for (int slot = 0; slot < CityShieldMenu.SLOTS; slot++) {
-            this.addSlot(new Slot(zpms, slot, CityShieldMenu.SLOTS_X + slot * 18, CityShieldMenu.SLOTS_Y) {
+            this.addSlot(new Slot(zpms, slot, CityShieldMenu.SLOTS_X + slot * 18, CityShieldMenu.SLOTS_Y, Slot.Section.CONTAINER) {
                 @Override
                 public boolean mayPlace(final ItemStack stack) {
                     return ZpmItem.is(stack);

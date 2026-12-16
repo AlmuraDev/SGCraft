@@ -29,7 +29,6 @@ import com.almuradev.sgcraft.mod.SGCraft;
 import com.almuradev.sgcraft.mod.entity.JumperSeat;
 import com.almuradev.sgcraft.mod.entity.PuddleJumperEntity;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -180,7 +179,7 @@ public final class JumperHud {
     }
 
     /** Draws the top bar, the gate's marker and the pilot's warnings and reticle, if this client's player rides one. */
-    public static void extract(final GuiGraphicsExtractor graphics, final DeltaTracker deltaTracker) {
+    public static void extract(final GuiGraphicsExtractor graphics) {
         final Minecraft minecraft = Minecraft.getInstance();
         final LocalPlayer player = minecraft.player;
         final PuddleJumperEntity jumper = JumperHud.ridden(player);
@@ -188,7 +187,7 @@ public final class JumperHud {
             return;
         }
         final Font font = minecraft.font;
-        final float partialTick = deltaTracker.getGameTimeDeltaPartialTick(false);
+        final float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         final boolean firstPerson = minecraft.options.getCameraType().isFirstPerson();
         final Optional<BlockPos> gate = jumper.dialer().linked();
         final Projection view = new Projection(minecraft, player, graphics, firstPerson, partialTick);
@@ -687,7 +686,7 @@ public final class JumperHud {
         screen.text(font, font.plainSubstrByWidth(target.getDisplayName().getString().toUpperCase(Locale.ROOT), room),
                 left + 6, top + 4, JumperHud.PALE);
         screen.text(font, health, left + JumperHud.HEALTH_WIDTH - 6 - font.width(health), top + 4, lit);
-        final float share = Mth.clamp(target.getHealth() / Math.max(1, target.getMaxHealth()), 0, 1);
+        final float share = Math.clamp(target.getHealth() / Math.max(1, target.getMaxHealth()), 0, 1);
         final int segments = JumperHud.HEALTH_SEGMENTS;
         final int span = (JumperHud.HEALTH_WIDTH - 12) / segments;
         final int shown = (int) Math.ceil(share * segments - 0.01F);
@@ -960,7 +959,7 @@ public final class JumperHud {
      *
      * @return whether it drew it, so the game's hotbar needn't be
      */
-    public static boolean extractHotbar(final GuiGraphicsExtractor graphics, final DeltaTracker deltaTracker) {
+    public static boolean extractHotbar(final GuiGraphicsExtractor graphics) {
         final Minecraft minecraft = Minecraft.getInstance();
         final LocalPlayer player = minecraft.player;
         final PuddleJumperEntity jumper = JumperHud.ridden(player);
@@ -1032,7 +1031,7 @@ public final class JumperHud {
         screen.text(font, Component.translatableWithFallback("hud.sgcraft.jumper.vital." + key, fallback).getString(),
                 left, top, JumperHud.BLUE);
         final int barLeft = left + JumperHud.VITAL_LABEL;
-        final int lit = Mth.ceil(Mth.clamp(share, 0, 1) * JumperHud.VITAL_SEGMENTS - 0.05F);
+        final int lit = Mth.ceil(Math.clamp(share, 0, 1) * JumperHud.VITAL_SEGMENTS - 0.05F);
         for (int segment = 0; segment < JumperHud.VITAL_SEGMENTS; segment++) {
             final int x = barLeft + segment * JumperHud.VITAL_SEGMENT;
             screen.fill(x, top + 1, x + JumperHud.VITAL_SEGMENT - 1, top + 7, segment < lit ? color

@@ -28,8 +28,8 @@ package com.almuradev.sgcraft.mod.client.power;
 import com.almuradev.sgcraft.mod.SGCraft;
 import com.almuradev.sgcraft.mod.power.BatteryChargerMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -59,10 +59,9 @@ public final class BatteryChargerScreen extends AbstractContainerScreen<BatteryC
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BatteryChargerScreen.BACKGROUND, this.leftPos, this.topPos, 0.0F,
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, BatteryChargerScreen.BACKGROUND, this.leftPos, this.topPos, 0.0F,
                 0.0F, BatteryChargerScreen.WIDTH, BatteryChargerScreen.HEIGHT, 256, 256);
         this.bar(graphics, BatteryChargerScreen.STORE_X, this.menu.data().get(BatteryChargerMenu.STORE_PERCENT),
                 BatteryChargerScreen.STORE_COLOR);
@@ -80,8 +79,8 @@ public final class BatteryChargerScreen extends AbstractContainerScreen<BatteryC
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int xm, final int ym) {
-        super.extractLabels(graphics, xm, ym);
+    protected void extractLabels(final GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         final int battery = this.menu.data().get(BatteryChargerMenu.BATTERY_PERCENT);
         if (battery >= 0) {
             final Component text = Component.literal(battery + "%");

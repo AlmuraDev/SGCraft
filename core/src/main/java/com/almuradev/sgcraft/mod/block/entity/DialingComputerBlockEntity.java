@@ -38,6 +38,7 @@ import com.almuradev.sgcraft.mod.computer.PoweredComputer;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -259,7 +260,7 @@ public final class DialingComputerBlockEntity extends BlockEntity implements Pow
     }
 
     @Override
-    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(final HolderGetter.Provider registries) {
         final CompoundTag tag = new CompoundTag();
         if (this.linked != null) {
             tag.store("linked", BlockPos.CODEC, this.linked);

@@ -27,9 +27,9 @@ package com.almuradev.sgcraft.mod.client.view;
 
 import com.almuradev.sgcraft.mod.SGCraft;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
+import com.mojang.blaze3d.vertex.SectionBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.device.GpuDevice;
@@ -43,6 +43,7 @@ import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.block.BlockModelLighter;
 import net.minecraft.client.renderer.block.BlockQuadOutput;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
@@ -122,17 +123,22 @@ final class RemoteViewMeshes implements AutoCloseable {
      */
     static final class LayerMesh {
 
+        // The section's faces, which the terrain shader reads its vertices from, then the quads they are made of
         final GpuBuffer vertices;
         final int indexCount;
+        // Where the quads start in the vertices, in the texels the shader reads them as
+        final int bakedStart;
         final @Nullable GpuBuffer indices;
         final IndexType indexType;
         final MeshData.@Nullable SortState sort;
         private Vec3 sortedFrom;
 
-        LayerMesh(final GpuBuffer vertices, final int indexCount, final @Nullable GpuBuffer indices,
-                final IndexType indexType, final MeshData.@Nullable SortState sort, final Vec3 sortedFrom) {
+        LayerMesh(final GpuBuffer vertices, final int indexCount, final int bakedStart,
+                final @Nullable GpuBuffer indices, final IndexType indexType, final MeshData.@Nullable SortState sort,
+                final Vec3 sortedFrom) {
             this.vertices = vertices;
             this.indexCount = indexCount;
+            this.bakedStart = bakedStart;
             this.indices = indices;
             this.indexType = indexType;
             this.sort = sort;
@@ -253,12 +259,13 @@ final class RemoteViewMeshes implements AutoCloseable {
             final ModelBlockRenderer blocks, final FluidRenderer fluids, final BlockStateModelSet models,
             final boolean cutoutLeaves) {
         final SectionMesh mesh = new SectionMesh(pos);
-        final Map<ChunkSectionLayer, BufferBuilder> started = new EnumMap<>(ChunkSectionLayer.class);
+        final Map<ChunkSectionLayer, SectionBufferBuilder> started = new EnumMap<>(ChunkSectionLayer.class);
         final BlockQuadOutput quads = (x, y, z, quad, instance) ->
-                this.begin(started, quad.materialInfo().layer()).putBlockBakedQuad(x, y, z, quad, instance);
+                this.begin(started, quad.materialInfo().layer()).addQuad(x, y, z, quad, instance);
         final BlockQuadOutput opaque = (x, y, z, quad, instance) ->
-                this.begin(started, ChunkSectionLayer.SOLID).putBlockBakedQuad(x, y, z, quad, instance);
-        final FluidRenderer.Output fluidOutput = layer -> this.begin(started, layer);
+                this.begin(started, ChunkSectionLayer.SOLID).addQuad(x, y, z, quad, instance);
+        final FluidRenderer.Output fluidOutput = (layer, x, y, z, quad, color, brightness, lightCoords) ->
+                this.begin(started, layer).addFluidQuad(x, y, z, quad, color, brightness, lightCoords);
         final BlockPos origin = new BlockPos(mesh.x, mesh.y, mesh.z);
         BlockModelLighter.enableCaching();
         try {
@@ -285,7 +292,7 @@ final class RemoteViewMeshes implements AutoCloseable {
         } finally {
             BlockModelLighter.clearCache();
         }
-        for (final Map.Entry<ChunkSectionLayer, BufferBuilder> entry : started.entrySet()) {
+        for (final Map.Entry<ChunkSectionLayer, SectionBufferBuilder> entry : started.entrySet()) {
             final MeshData data = entry.getValue().build();
             if (data != null) {
                 mesh.layers.put(entry.getKey(), this.upload(entry.getKey(), data, mesh, camera));
@@ -294,9 +301,10 @@ final class RemoteViewMeshes implements AutoCloseable {
         return mesh;
     }
 
-    private BufferBuilder begin(final Map<ChunkSectionLayer, BufferBuilder> started, final ChunkSectionLayer layer) {
-        return started.computeIfAbsent(layer, key -> new BufferBuilder(this.builders.get(key),
-                PrimitiveTopology.QUADS, key.vertexFormat()));
+    private SectionBufferBuilder begin(final Map<ChunkSectionLayer, SectionBufferBuilder> started,
+            final ChunkSectionLayer layer) {
+        return started.computeIfAbsent(layer, key -> new SectionBufferBuilder(this.builders.get(key),
+                PrimitiveTopology.QUADS, key));
     }
 
     private LayerMesh upload(final ChunkSectionLayer layer, final MeshData data, final SectionMesh section,
@@ -304,18 +312,22 @@ final class RemoteViewMeshes implements AutoCloseable {
         try (data) {
             final GpuDevice device = RenderSystem.getDevice();
             final GpuBuffer vertices = device.createBuffer(() -> "SGCraft remote view " + layer.label(),
-                    GpuBuffer.USAGE_VERTEX, data.vertexBuffer());
+                    GpuBuffer.USAGE_UNIFORM_TEXEL_BUFFER, data.vertexBuffer());
             final int indexCount = data.drawState().indexCount();
+            final int bakedStart = data.drawState().vertexCount() / 4 * layer.vertexBufferFaceSize()
+                    / BindGroupLayouts.TERRAIN_VERTEX_TEXEL_FORMAT.blockSize();
             if (!layer.translucent()) {
-                return new LayerMesh(vertices, indexCount, null, data.drawState().indexType(), null, camera);
+                return new LayerMesh(vertices, indexCount, bakedStart, null, data.drawState().indexType(), null,
+                        camera);
             }
             final MeshData.SortState sort = data.sortQuads(this.indexBuilder, RemoteViewMeshes.sorting(section,
-                    camera));
+                    camera), layer);
             final ByteBuffer sorted = data.indexBuffer();
             final GpuBuffer indices = sorted == null ? null : device.createBuffer(
                     () -> "SGCraft remote view translucent indices", GpuBuffer.USAGE_INDEX | GpuBuffer.USAGE_COPY_DST,
                     sorted);
-            return new LayerMesh(vertices, indexCount, indices, data.drawState().indexType(), sort, camera);
+            return new LayerMesh(vertices, indexCount, bakedStart, indices, data.drawState().indexType(), sort,
+                    camera);
         }
     }
 

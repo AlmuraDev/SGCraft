@@ -176,9 +176,8 @@ public final class ExplorerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(this.font, this.title, this.width / 2, 8, 0xFFFFFFFF);
         final long visited = this.state.entries().stream().filter(Listed::visited).count();
         final MutableComponent count = Component.translatableWithFallback("screen.sgcraft.explorer.count",
@@ -257,8 +256,7 @@ public final class ExplorerScreen extends Screen {
             }
 
             @Override
-            public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                    final boolean hovered, final float a) {
+            public void extractContent(final GuiGraphicsExtractor graphics, final boolean hovered) {
                 final ExplorerScreen screen = ExplorerScreen.this;
                 graphics.text(screen.font, this.title(), this.getContentX() + 2, this.getContentY() + 1, 0xFFFFFFFF);
                 final String address = this.entry.address().isEmpty() ? "????-???-??" : this.entry.address();

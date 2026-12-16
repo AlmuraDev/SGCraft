@@ -41,8 +41,8 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -137,7 +137,7 @@ final class SGSettingsCommands {
         return Commands.literal("gate_defaults").requires(SGPermissions.commandCheck("gate_defaults"))
                 .executes(context -> SGSettingsCommands.listDefaults(context.getSource()))
                 .then(Commands.argument("property", IdentifierArgument.id())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggestResource(
+                        .suggests((context, builder) -> SuggestionContext.suggestResource(
                                 SGServer.require().stargates().gateDefaultKeys(), builder))
                         .then(Commands.literal("reset")
                                 .executes(context -> SGSettingsCommands.setDefault(context, Optional.empty())))

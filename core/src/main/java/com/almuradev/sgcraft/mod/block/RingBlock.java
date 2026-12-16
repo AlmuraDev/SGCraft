@@ -180,7 +180,7 @@ public final class RingBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     protected FluidState getFluidState(final BlockState state) {
-        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false)
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource()
                 : super.getFluidState(state);
     }
 

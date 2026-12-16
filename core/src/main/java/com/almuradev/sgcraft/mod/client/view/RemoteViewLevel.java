@@ -78,7 +78,7 @@ final class RemoteViewLevel implements BlockAndTintGetter {
         this.blockEntities = blockEntities;
         this.hasSkyLight = begin.hasSkyLight();
         final CardinalLighting.Type[] types = CardinalLighting.Type.values();
-        this.cardinalLighting = types[Mth.clamp(begin.cardinalLighting(), 0, types.length - 1)].get();
+        this.cardinalLighting = types[Math.clamp(begin.cardinalLighting(), 0, types.length - 1)].get();
         this.minY = begin.minY();
         this.height = begin.height();
         this.seaLevel = begin.seaLevel();
@@ -118,7 +118,7 @@ final class RemoteViewLevel implements BlockAndTintGetter {
     @Nullable Holder<Biome> biome(final BlockPos pos) {
         final RemoteViewSections.Decoded section = this.section(pos.getX(), pos.getY(), pos.getZ());
         return section == null ? null
-                : section.blocks().getNoiseBiome(pos.getX() >> 2 & 3, pos.getY() >> 2 & 3, pos.getZ() >> 2 & 3);
+                : section.blocks().getBiome(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
     }
 
     /** @return the world's sea level, above which a biome grows colder */
@@ -196,7 +196,7 @@ final class RemoteViewLevel implements BlockAndTintGetter {
             // Soft at the edge of the beam
             strength *= Math.min(1, (cosine - RemoteViewLevel.LAMP_CONE) / 0.15);
         }
-        return Mth.clamp((int) Math.round(14 * strength), 0, 14);
+        return Math.clamp((int) Math.round(14 * strength), 0, 14);
     }
 
     @Override
@@ -225,8 +225,7 @@ final class RemoteViewLevel implements BlockAndTintGetter {
                 if (section == null) {
                     continue;
                 }
-                final Holder<Biome> biome = section.blocks().getNoiseBiome(x >> 2 & 3, pos.getY() >> 2 & 3,
-                        z >> 2 & 3);
+                final Holder<Biome> biome = section.blocks().getBiome(x & 15, pos.getY() & 15, z & 15);
                 final int color = resolver.getColor(biome.value(), x, z);
                 red += color >> 16 & 255;
                 green += color >> 8 & 255;

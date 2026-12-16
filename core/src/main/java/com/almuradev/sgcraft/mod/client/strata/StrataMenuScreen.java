@@ -124,7 +124,8 @@ public final class StrataMenuScreen<M extends AbstractContainerMenu, V extends S
      */
     public static Text styled(final net.minecraft.network.chat.Component text, final int colour) {
         final Text[] out = {Text.empty()};
-        text.visit((style, part) -> {
+        // Unbounded, as 26.3's visit was: a label is never long enough for the limit to matter
+        text.<Object>visitUnbounded((style, part) -> {
             final TextColor own = style.getColor();
             out[0] = out[0].append(part, TextStyle.DEFAULT.withColor(own == null ? colour
                     : 0xFF000000 | own.getValue()));

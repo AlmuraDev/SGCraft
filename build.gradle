@@ -1,6 +1,6 @@
 plugins {
     // see https://maven.fabricmc.net/net/fabricmc/fabric-loom/net.fabricmc.fabric-loom.gradle.plugin/maven-metadata.xml
-    id 'net.fabricmc.fabric-loom' version '1.18.1' apply false
+    id 'net.fabricmc.fabric-loom' version '1.20.2' apply false
     // see https://projects.neoforged.net/neoforged/moddevgradle
     id 'net.neoforged.moddev' version '2.0.148' apply false
 }

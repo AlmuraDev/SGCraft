@@ -69,7 +69,7 @@ final class RemoteViewSmoothing {
 
     /** @return the value to draw now */
     double value(final long now) {
-        final double progress = Mth.clamp((now - this.since) / this.nanos, 0.0, 1.0);
+        final double progress = Math.clamp((now - this.since) / this.nanos, 0.0, 1.0);
         return Mth.lerp(progress, this.from, this.target);
     }
 

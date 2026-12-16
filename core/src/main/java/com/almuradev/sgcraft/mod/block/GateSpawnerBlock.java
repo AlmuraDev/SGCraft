@@ -147,7 +147,7 @@ public final class GateSpawnerBlock extends Block implements SimpleWaterloggedBl
 
     @Override
     protected FluidState getFluidState(final BlockState state) {
-        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource(false)
+        return state.getValue(BlockStateProperties.WATERLOGGED) ? Fluids.WATER.getSource()
                 : super.getFluidState(state);
     }
 

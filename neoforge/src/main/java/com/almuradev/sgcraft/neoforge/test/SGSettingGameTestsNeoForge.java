@@ -91,7 +91,7 @@ final class SGSettingGameTestsNeoForge {
         // The spawner builds its gate when its block entity ticks, which needs the chunk kept running
         level.setChunkForced(chunk.x(), chunk.z(), true);
         level.getChunk(origin);
-        final boolean placed = level.getStructureTemplateManager().getOrCreate(SGCraft.id("stargate/swamp_platform"))
+        final boolean placed = level.getStructureTemplateManager().getOrEmpty(SGCraft.id("stargate/swamp_platform"))
                 .placeInWorld(level, origin, origin, new StructurePlaceSettings(), level.getRandom(),
                         Block.UPDATE_CLIENTS);
         helper.assertTrue(placed, "The template wasn't placed");

@@ -40,8 +40,11 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class SoundEngineMixin {
 
     // A sound as it starts
-    @ModifyExpressionValue(method = "play(Lnet/minecraft/client/resources/sounds/SoundInstance;)"
-            + "Lnet/minecraft/client/sounds/SoundEngine$PlayResult;", at = @At(value = "INVOKE",
+    // NeoForge plays it in playWithoutEvent, after posting its sound event from play; vanilla in play itself
+    @ModifyExpressionValue(method = {"play(Lnet/minecraft/client/resources/sounds/SoundInstance;)"
+            + "Lnet/minecraft/client/sounds/SoundEngine$PlayResult;",
+            "playWithoutEvent(Lnet/minecraft/client/resources/sounds/SoundInstance;)"
+            + "Lnet/minecraft/client/sounds/SoundEngine$PlayResult;"}, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/sounds/SoundEngine;calculateVolume(FLnet/minecraft/sounds/SoundSource;)F"))
     private float sgcraft$startingVolume(final float volume, @Local(argsOnly = true) final SoundInstance instance) {
         return SGClientConfig.get().volume(instance.getIdentifier(), volume);

@@ -28,9 +28,9 @@ package com.almuradev.sgcraft.mod.client.generator;
 import com.almuradev.sgcraft.mod.SGCraft;
 import com.almuradev.sgcraft.mod.generator.NaquadahGeneratorMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -76,10 +76,9 @@ public final class GeneratorScreen extends AbstractContainerScreen<NaquadahGener
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GeneratorScreen.BACKGROUND, this.leftPos, this.topPos, 0.0F, 0.0F,
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, GeneratorScreen.BACKGROUND, this.leftPos, this.topPos, 0.0F, 0.0F,
                 GeneratorScreen.WIDTH, GeneratorScreen.HEIGHT, 256, 256);
         final long capacity = Math.max(1, this.menu.capacity());
         final int filled = (int) Math.round(GeneratorScreen.GAUGE_HEIGHT * Math.min(1.0,
@@ -95,8 +94,8 @@ public final class GeneratorScreen extends AbstractContainerScreen<NaquadahGener
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int xm, final int ym) {
-        super.extractLabels(graphics, xm, ym);
+    protected void extractLabels(final GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         final NumberFormat numbers = NumberFormat.getIntegerInstance(Locale.ROOT);
         final boolean on = this.menu.on();
         final boolean running = on && (this.menu.stored() > 0 || this.menu.ticksLeft() > 0);

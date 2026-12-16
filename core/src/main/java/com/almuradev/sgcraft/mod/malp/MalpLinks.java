@@ -549,8 +549,8 @@ public final class MalpLinks {
         if (drive.forward() != 0 || drive.turn() != 0) {
             malp.drive(drive.forward(), drive.turn());
         }
-        malp.aim(Mth.clamp(drive.pan(), -MalpLinks.MAX_AIM, MalpLinks.MAX_AIM),
-                Mth.clamp(drive.tilt(), -MalpLinks.MAX_AIM, MalpLinks.MAX_AIM));
+        malp.aim(Math.clamp(drive.pan(), -MalpLinks.MAX_AIM, MalpLinks.MAX_AIM),
+                Math.clamp(drive.tilt(), -MalpLinks.MAX_AIM, MalpLinks.MAX_AIM));
     }
 
     /**

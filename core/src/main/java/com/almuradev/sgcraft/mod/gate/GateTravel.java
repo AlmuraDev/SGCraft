@@ -267,9 +267,9 @@ final class GateTravel {
             final double scale = to.openingRadius() / from.openingRadius();
             final double floor = to.openingFloor();
             y = onFoot ? floor : to.centerY() + (middle - from.centerY()) * scale - half;
-            y = Mth.clamp(y, floor, Math.max(floor, to.openingTop() - size));
+            y = Math.clamp(y, floor, Math.max(floor, to.openingTop() - size));
             final double across = Math.max(0, to.openingHalfWidthAt(y + half) - entity.getBbWidth() / 2);
-            x = Mth.clamp(x * (onFoot ? 1 : scale), -across, across);
+            x = Math.clamp(x * (onFoot ? 1 : scale), -across, across);
             if (toFlat) {
                 // Its feet are its edge; its middle is where it goes in the opening
                 y += half;

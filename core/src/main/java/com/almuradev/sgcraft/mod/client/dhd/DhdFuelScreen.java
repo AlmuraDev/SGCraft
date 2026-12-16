@@ -27,8 +27,8 @@ package com.almuradev.sgcraft.mod.client.dhd;
 
 import com.almuradev.sgcraft.mod.dhd.DhdFuelMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -50,10 +50,9 @@ public final class DhdFuelScreen extends AbstractContainerScreen<DhdFuelMenu> {
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, DhdFuelScreen.BACKGROUND, this.leftPos, this.topPos, 0.0F, 0.0F,
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, DhdFuelScreen.BACKGROUND, this.leftPos, this.topPos, 0.0F, 0.0F,
                 this.imageWidth, this.imageHeight, 256, 256);
     }
 
@@ -61,7 +60,7 @@ public final class DhdFuelScreen extends AbstractContainerScreen<DhdFuelMenu> {
     private static final int TEXT = 0xFFF0F0F0;
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int xm, final int ym) {
+    protected void extractLabels(final GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, DhdFuelScreen.TEXT, true);
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY,
                 DhdFuelScreen.TEXT, true);

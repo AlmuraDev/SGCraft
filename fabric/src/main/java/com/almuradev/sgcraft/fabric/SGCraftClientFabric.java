@@ -74,8 +74,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.FeatureRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry;
@@ -86,9 +84,23 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.entity.NoopRenderer;
-import net.minecraft.client.renderer.special.SpecialModelRenderers;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import java.util.Objects;
 
 
 /**
@@ -98,26 +110,26 @@ public final class SGCraftClientFabric implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        BlockEntityRendererRegistry.register(SGBlockEntityTypes.STARGATE_BASE, StargateBaseRenderer::new);
+        SGCraftClientFabric.renderer(SGBlockEntityTypes.STARGATE_BASE, StargateBaseRenderer::new);
         FeatureRendererRegistry.register(GateFeatureRenderer.TYPE, GateFeatureRenderer::new);
-        BlockEntityRendererRegistry.register(SGBlockEntityTypes.DHD, DhdRenderer::new);
-        BlockEntityRendererRegistry.register(SGBlockEntityTypes.NAQUADAH_GENERATOR, GeneratorRenderer::new);
-        BlockEntityRendererRegistry.register(SGBlockEntityTypes.ASGARD_OBELISK, ObeliskRenderer::new);
-        BlockEntityRendererRegistry.register(SGBlockEntityTypes.RING_PLATFORM, RingPlatformRenderer::new);
-        BlockEntityRendererRegistry.register(SGBlockEntityTypes.MALP_CONSOLE, MalpConsoleRenderer::new);
-        BlockEntityRendererRegistry.register(SGBlockEntityTypes.DIALING_COMPUTER, DialingComputerRenderer::new);
-        BlockEntityRendererRegistry.register(SGBlockEntityTypes.CITY_SHIELD, CityShieldRenderer::new);
+        SGCraftClientFabric.renderer(SGBlockEntityTypes.DHD, DhdRenderer::new);
+        SGCraftClientFabric.renderer(SGBlockEntityTypes.NAQUADAH_GENERATOR, GeneratorRenderer::new);
+        SGCraftClientFabric.renderer(SGBlockEntityTypes.ASGARD_OBELISK, ObeliskRenderer::new);
+        SGCraftClientFabric.renderer(SGBlockEntityTypes.RING_PLATFORM, RingPlatformRenderer::new);
+        SGCraftClientFabric.renderer(SGBlockEntityTypes.MALP_CONSOLE, MalpConsoleRenderer::new);
+        SGCraftClientFabric.renderer(SGBlockEntityTypes.DIALING_COMPUTER, DialingComputerRenderer::new);
+        SGCraftClientFabric.renderer(SGBlockEntityTypes.CITY_SHIELD, CityShieldRenderer::new);
         // The iris's plates are unseen; the iris itself is drawn with its gate
-        EntityRendererRegistry.register(SGEntityTypes.IRIS_PLATE, NoopRenderer::new);
-        EntityRendererRegistry.register(SGEntityTypes.SEAT, NoopRenderer::new);
+        SGCraftClientFabric.entity(SGEntityTypes.IRIS_PLATE, NoopRenderer::new);
+        SGCraftClientFabric.entity(SGEntityTypes.SEAT, NoopRenderer::new);
         ModelLayerRegistry.registerModelLayer(MalpModel.LAYER, MalpModel::createLayer);
         ModelLayerRegistry.registerModelLayer(MalpModel.GLOW_LAYER, MalpModel::createGlowLayer);
-        EntityRendererRegistry.register(SGEntityTypes.MALP, MalpRenderer::new);
+        SGCraftClientFabric.entity(SGEntityTypes.MALP, MalpRenderer::new);
         ModelLayerRegistry.registerModelLayer(JumperModel.LAYER, JumperModel::createLayer);
         ModelLayerRegistry.registerModelLayer(JumperModel.GLASS_LAYER, JumperModel::createGlassLayer);
         ModelLayerRegistry.registerModelLayer(JumperModel.GLOW_LAYER, JumperModel::createGlowLayer);
-        EntityRendererRegistry.register(SGEntityTypes.PUDDLE_JUMPER, JumperRenderer::new);
-        EntityRendererRegistry.register(SGEntityTypes.DRONE, DroneRenderer::new);
+        SGCraftClientFabric.entity(SGEntityTypes.PUDDLE_JUMPER, JumperRenderer::new);
+        SGCraftClientFabric.entity(SGEntityTypes.DRONE, DroneRenderer::new);
         KeyMapping.Category.register(JumperKeys.CATEGORY.id());
         KeyMappingHelper.registerKeyMapping(JumperKeys.DESCEND);
         KeyMappingHelper.registerKeyMapping(JumperKeys.HEADLIGHTS);
@@ -134,45 +146,48 @@ public final class SGCraftClientFabric implements ClientModInitializer {
         HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, JumperHud.ID,
                 JumperHud::extract);
         // Aboard a jumper, the hotbar is drawn as its panels are
-        HudElementRegistry.replaceElement(VanillaHudElements.HOTBAR, hotbar -> (graphics, deltaTracker) -> {
-            if (!JumperHud.extractHotbar(graphics, deltaTracker)) {
-                hotbar.extractRenderState(graphics, deltaTracker);
+        HudElementRegistry.replaceElement(VanillaHudElements.HOTBAR, hotbar -> graphics -> {
+            if (!JumperHud.extractHotbar(graphics)) {
+                hotbar.extractRenderState(graphics);
             }
         });
         // and the player's own bars on its console, in place of the game's
         for (final Identifier bar : new Identifier[] {VanillaHudElements.HEALTH_BAR, VanillaHudElements.ARMOR_BAR,
                 VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR, VanillaHudElements.INFO_BAR,
                 VanillaHudElements.EXPERIENCE_LEVEL}) {
-            HudElementRegistry.replaceElement(bar, element -> (graphics, deltaTracker) -> {
+            HudElementRegistry.replaceElement(bar, element -> graphics -> {
                 if (!JumperHud.vitalsShown()) {
-                    element.extractRenderState(graphics, deltaTracker);
+                    element.extractRenderState(graphics);
                 }
             });
         }
-        // Into vanilla's own list, which the access widener opens, as Fabric API has no way to register one
-        SpecialModelRenderers.ID_MAPPER.put(DhdItemRenderer.TYPE, DhdItemRenderer.Unbaked.CODEC);
-        SpecialModelRenderers.ID_MAPPER.put(GeneratorItemRenderer.TYPE, GeneratorItemRenderer.Unbaked.CODEC);
-        SpecialModelRenderers.ID_MAPPER.put(ObeliskItemRenderer.TYPE, ObeliskItemRenderer.Unbaked.CODEC);
+        // Item renderers, renderers and menu screens are client registries, each entry named as what it is for
+        Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, DhdItemRenderer.TYPE,
+                DhdItemRenderer.Unbaked.CODEC);
+        Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, GeneratorItemRenderer.TYPE,
+                GeneratorItemRenderer.Unbaked.CODEC);
+        Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, ObeliskItemRenderer.TYPE,
+                ObeliskItemRenderer.Unbaked.CODEC);
         SGClient.init();
-        MenuScreens.register(DhdFuelMenu.TYPE, DhdFuelScreen::new);
-        MenuScreens.register(GateBaseMenu.TYPE, GateBaseScreen::new);
-        MenuScreens.register(PowerUnitMenu.TYPE, PowerUnitScreen::new);
-        MenuScreens.<NaquadahGeneratorMenu, AbstractContainerScreen<NaquadahGeneratorMenu>>register(
+        SGCraftClientFabric.screen(DhdFuelMenu.TYPE, DhdFuelScreen::new);
+        SGCraftClientFabric.screen(GateBaseMenu.TYPE, GateBaseScreen::new);
+        SGCraftClientFabric.screen(PowerUnitMenu.TYPE, PowerUnitScreen::new);
+        SGCraftClientFabric.<NaquadahGeneratorMenu, AbstractContainerScreen<NaquadahGeneratorMenu>>screen(
                 NaquadahGeneratorMenu.TYPE, (menu, inventory, title) -> StrataScreens.enabled()
                         ? StrataViews.generator(menu, inventory, title) : new GeneratorScreen(menu, inventory, title));
-        MenuScreens.<RingPlatformMenu, AbstractContainerScreen<RingPlatformMenu>>register(
+        SGCraftClientFabric.<RingPlatformMenu, AbstractContainerScreen<RingPlatformMenu>>screen(
                 RingPlatformMenu.TYPE, (menu, inventory, title) -> StrataScreens.enabled()
                         ? StrataViews.ringPlatform(menu, inventory, title)
                                 : new RingPlatformScreen(menu, inventory, title));
-        MenuScreens.register(BatteryChargerMenu.TYPE, BatteryChargerScreen::new);
-        MenuScreens.register(MalpMenu.TYPE, MalpScreen::new);
-        MenuScreens.<ZpmMenu, AbstractContainerScreen<ZpmMenu>>register(
+        SGCraftClientFabric.screen(BatteryChargerMenu.TYPE, BatteryChargerScreen::new);
+        SGCraftClientFabric.screen(MalpMenu.TYPE, MalpScreen::new);
+        SGCraftClientFabric.<ZpmMenu, AbstractContainerScreen<ZpmMenu>>screen(
                 ZpmMenu.SINGLE, (menu, inventory, title) -> StrataScreens.enabled()
                         ? StrataViews.zpm(menu, inventory, title) : new ZpmScreen(menu, inventory, title));
-        MenuScreens.<ZpmMenu, AbstractContainerScreen<ZpmMenu>>register(
+        SGCraftClientFabric.<ZpmMenu, AbstractContainerScreen<ZpmMenu>>screen(
                 ZpmMenu.HUB, (menu, inventory, title) -> StrataScreens.enabled()
                         ? StrataViews.zpm(menu, inventory, title) : new ZpmScreen(menu, inventory, title));
-        MenuScreens.<CityShieldMenu, AbstractContainerScreen<CityShieldMenu>>register(
+        SGCraftClientFabric.<CityShieldMenu, AbstractContainerScreen<CityShieldMenu>>screen(
                 CityShieldMenu.TYPE, (menu, inventory, title) -> StrataScreens.enabled()
                         ? StrataViews.cityShield(menu, inventory, title)
                                 : new CityShieldScreen(menu, inventory, title));
@@ -190,5 +205,23 @@ public final class SGCraftClientFabric implements ClientModInitializer {
     private static <T extends CustomPacketPayload> void receive(final SGNetwork.Clientbound<T> spec) {
         ClientPlayNetworking.registerGlobalReceiver(spec.type(),
                 (payload, context) -> SGNetwork.handleOnClient(payload));
+    }
+
+    private static <T extends BlockEntity, S extends BlockEntityRenderState> void renderer(
+            final BlockEntityType<? extends T> type, final BlockEntityRendererProvider<T, S> provider) {
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+                Objects.requireNonNull(BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type)), provider);
+    }
+
+    private static <T extends Entity> void entity(final EntityType<? extends T> type,
+            final EntityRendererProvider<T> provider) {
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER,
+                Objects.requireNonNull(BuiltInRegistries.ENTITY_TYPE.getKey(type)), provider);
+    }
+
+    private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void screen(
+            final MenuType<? extends M> type, final MenuScreens.ScreenConstructor<M, U> constructor) {
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN,
+                Objects.requireNonNull(BuiltInRegistries.MENU.getKey(type)), constructor);
     }
 }

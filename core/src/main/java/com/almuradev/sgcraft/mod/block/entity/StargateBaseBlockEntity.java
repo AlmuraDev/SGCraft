@@ -52,6 +52,7 @@ import com.almuradev.sgcraft.mod.item.SGItems;
 import com.almuradev.sgcraft.mod.zpm.ZpmItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -649,7 +650,7 @@ public final class StargateBaseBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(final HolderGetter.Provider registries) {
         final CompoundTag tag = this.saveCustomOnly(registries);
         tag.put("dial", this.dialView.save());
         tag.putBoolean("transparent", this.transparent);

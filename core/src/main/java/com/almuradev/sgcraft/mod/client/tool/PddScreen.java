@@ -258,9 +258,8 @@ public final class PddScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(this.font, this.title, this.width / 2, 8, 0xFFFFFFFF);
         final Component gate = this.state.gate().map(PddScreen::describe).orElse(
                 Component.translatableWithFallback("screen.sgcraft.pdd.no_gate",
@@ -355,8 +354,7 @@ public final class PddScreen extends Screen {
             }
 
             @Override
-            public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                    final boolean hovered, final float a) {
+            public void extractContent(final GuiGraphicsExtractor graphics, final boolean hovered) {
                 final PddScreen screen = PddScreen.this;
                 // The gate near the player, which it can't dial, is grayed; the world its gate is in follows the name
                 graphics.text(screen.font, this.entry.name(), this.getContentX() + 2, this.getContentY() + 1,

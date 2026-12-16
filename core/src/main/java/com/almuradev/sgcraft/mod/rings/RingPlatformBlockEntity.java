@@ -37,6 +37,7 @@ import com.almuradev.sgcraft.mod.sound.SGSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -502,7 +503,7 @@ public final class RingPlatformBlockEntity extends BlockEntity implements Config
 
     // Clients hear only when its rings set off and where they stack; the rest is the server's business
     @Override
-    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(final HolderGetter.Provider registries) {
         final CompoundTag tag = new CompoundTag();
         tag.putLong("start_time", this.startTime);
         tag.putDouble("floor_y", this.floorY);

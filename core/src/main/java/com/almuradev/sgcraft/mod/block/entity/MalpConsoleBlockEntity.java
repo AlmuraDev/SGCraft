@@ -30,6 +30,7 @@ import com.almuradev.sgcraft.mod.computer.PoweredComputer;
 import com.almuradev.sgcraft.mod.malp.MalpLinks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
@@ -161,7 +162,7 @@ public final class MalpConsoleBlockEntity extends BlockEntity implements Powered
 
     // Clients are told only whether it is on and has power
     @Override
-    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(final HolderGetter.Provider registries) {
         final CompoundTag tag = new CompoundTag();
         this.power.write(tag);
         return tag;

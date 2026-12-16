@@ -25,6 +25,7 @@
 
 package com.almuradev.sgcraft.mod.client.malp;
 
+import com.almuradev.sgcraft.mod.client.UploadableTexture;
 import com.almuradev.sgcraft.mod.SGCraft;
 import com.almuradev.sgcraft.mod.client.computer.ComputerCanvas;
 import com.almuradev.sgcraft.mod.malp.MalpPayloads.Feed;
@@ -34,7 +35,6 @@ import com.almuradev.sgcraft.mod.malp.MalpPayloads.Readout;
 import com.almuradev.sgcraft.mod.malp.MalpSignal;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -128,7 +128,7 @@ public final class MalpMonitorDisplays {
             display.canvas.copyTo(display.texture.getPixels());
             display.texture.upload();
             if (!display.registered) {
-                Minecraft.getInstance().getTextureManager().register(display.id, display.texture);
+                display.texture.register(display.id);
                 display.registered = true;
             }
         }
@@ -369,7 +369,7 @@ public final class MalpMonitorDisplays {
 
         final Identifier id;
         final ComputerCanvas canvas = new ComputerCanvas(MalpMonitorDisplays.WIDTH, MalpMonitorDisplays.HEIGHT);
-        final DynamicTexture texture;
+        final UploadableTexture texture;
         @Nullable MonitorState state;
         boolean picture;
         long painted = Long.MIN_VALUE / 2;
@@ -378,17 +378,15 @@ public final class MalpMonitorDisplays {
 
         Display(final BlockPos pos) {
             this.id = SGCraft.id("dynamic/malp_monitor_" + Long.toHexString(pos.asLong()).toLowerCase(Locale.ROOT));
-            this.texture = new DynamicTexture(() -> "SGCraft MALP monitor " + pos.toShortString(),
+            this.texture = new UploadableTexture(() -> "SGCraft MALP monitor " + pos.toShortString(),
                     MalpMonitorDisplays.WIDTH, MalpMonitorDisplays.HEIGHT, true);
         }
 
         void free() {
             if (this.registered) {
-                // Closes the texture too
                 Minecraft.getInstance().getTextureManager().release(this.id);
-            } else {
-                this.texture.close();
             }
+            this.texture.close();
         }
     }
 }

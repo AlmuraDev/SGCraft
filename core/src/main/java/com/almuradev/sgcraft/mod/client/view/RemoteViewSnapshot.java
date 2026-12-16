@@ -110,7 +110,8 @@ public final class RemoteViewSnapshot {
         final int pixel = texture.getFormat().blockSize();
         final GpuBuffer buffer = device.createBuffer(() -> "SGCraft remote view snapshot",
                 GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, (long) width * height * pixel);
-        device.createCommandEncoder().copyTextureToBuffer(texture, buffer, 0L, () -> {
+        device.createCommandEncoder().copyTextureToBuffer(texture, buffer, 0L, 0);
+        RenderSystem.queueFencedTask(() -> {
             NativeImage image = null;
             try (GpuBufferSlice.MappedView read = buffer.map(true, false)) {
                 image = new NativeImage(width, height, false);
@@ -132,7 +133,7 @@ public final class RemoteViewSnapshot {
                 target.close();
             }
             done.accept(image);
-        }, 0);
+        });
     }
 
     // The largest width and height at the aspect that fit the framebuffer

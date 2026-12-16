@@ -46,6 +46,7 @@ import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.TextureFilteringMethod;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.client.renderer.DynamicGpuData;
 import net.minecraft.client.renderer.GlobalSettingsUniform;
 import net.minecraft.client.renderer.Lightmap;
@@ -170,10 +171,9 @@ final class RemoteViewTarget implements AutoCloseable {
                     | GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_RENDER_ATTACHMENT, GpuFormat.RGBA8_UNORM,
                     width, height, 1, 1);
             this.colorView = device.createTextureView(this.color);
-            final GpuTexture mainDepth = Minecraft.getInstance().gameRenderer.mainRenderTarget().getDepthTexture();
-            final GpuFormat depthFormat = mainDepth != null ? mainDepth.getFormat() : GpuFormat.D32_FLOAT;
+            // The depth format the game's color and depth pass layout expects
             this.depth = device.createTexture(() -> this.label + " depth", GpuTexture.USAGE_COPY_DST
-                    | GpuTexture.USAGE_RENDER_ATTACHMENT, depthFormat, width, height, 1, 1);
+                    | GpuTexture.USAGE_RENDER_ATTACHMENT, GpuFormat.D32_FLOAT, width, height, 1, 1);
             this.depthView = device.createTextureView(this.depth);
         }
         if (this.sky == null) {
@@ -240,7 +240,7 @@ final class RemoteViewTarget implements AutoCloseable {
                     RemoteViewTarget.largestIndexCount(sections)));
             final GpuBufferSlice[] sectionUniforms = this.writeSections(sections);
             try (FeatureRenderDispatcher.PreparedFrame prepared = features.prepareFrame(this.submits);
-                    RenderPass pass = encoder.createRenderPass(() -> this.label, this.colorView,
+                    RenderPass pass = encoder.createRenderPass(() -> this.label, RenderPassLayouts.COLOR_DEPTH, this.colorView,
                             Optional.empty(), this.depthView, OptionalDouble.empty())) {
                 RenderSystem.bindDefaultUniforms(pass);
                 if (scene.world.skybox() == DimensionType.Skybox.OVERWORLD.ordinal()) {
@@ -288,14 +288,15 @@ final class RemoteViewTarget implements AutoCloseable {
     // Where each section is, for the terrain shader, in a buffer of the view's own; the game's own per frame storage
     // for these is shared with its world, which may keep them in another kind of buffer
     private GpuBufferSlice[] writeSections(final List<RemoteViewMeshes.SectionMesh> sections) {
-        final GpuBufferSlice[] slices = new GpuBufferSlice[sections.size()];
+        final ChunkSectionLayer[] layers = ChunkSectionLayer.values();
+        final GpuBufferSlice[] slices = new GpuBufferSlice[sections.size() * layers.length];
         if (sections.isEmpty()) {
             return slices;
         }
         final GpuDevice device = RenderSystem.getDevice();
         final int stride = Mth.roundToward(DynamicGpuData.CHUNK_SECTION_UBO_SIZE,
                 device.getDeviceInfo().limits().minUniformOffsetAlignment());
-        final int size = stride * sections.size();
+        final int size = stride * slices.length;
         if (this.sectionBuffer == null || this.sectionBuffer.size() < size) {
             if (this.sectionBuffer != null) {
                 this.sectionBuffer.close();
@@ -307,9 +308,19 @@ final class RemoteViewTarget implements AutoCloseable {
         try {
             for (int i = 0; i < sections.size(); i++) {
                 final RemoteViewMeshes.SectionMesh mesh = sections.get(i);
-                data.position(i * stride);
-                Std140Builder.intoBuffer(data).putIVec3(mesh.x, mesh.y, mesh.z).putFloat(1.0F);
-                slices[i] = this.sectionBuffer.slice((long) i * stride, DynamicGpuData.CHUNK_SECTION_UBO_SIZE);
+                for (final ChunkSectionLayer layer : layers) {
+                    final RemoteViewMeshes.LayerMesh layerMesh = mesh.layers.get(layer);
+                    if (layerMesh == null) {
+                        continue;
+                    }
+                    // Each layer's mesh has a buffer of its own, its faces from the start and its quads after them
+                    final int slot = i * layers.length + layer.ordinal();
+                    data.position(slot * stride);
+                    Std140Builder.intoBuffer(data).putIVec3(mesh.x, mesh.y, mesh.z).putFloat(1.0F)
+                            .putIVec2(0, layerMesh.bakedStart);
+                    slices[slot] = this.sectionBuffer.slice((long) slot * stride,
+                            DynamicGpuData.CHUNK_SECTION_UBO_SIZE);
+                }
             }
             data.clear();
             device.createCommandEncoder().writeToBuffer(this.sectionBuffer.slice(0, size), data);
@@ -327,22 +338,24 @@ final class RemoteViewTarget implements AutoCloseable {
         }
         final DynamicGpuData uniforms = RenderSystem.getDynamicUniforms();
         final GpuTextureView atlas = Minecraft.getInstance().getTextureManager()
-                .getTexture(TextureAtlas.LOCATION_BLOCKS).getTextureView();
+                .getTexture(TextureAtlas.LOCATION_BLOCKS).textureView();
         pass.setUniform("TerrainUniform", uniforms.writeTerrainTransform(view, atlas.getWidth(0), atlas.getHeight(0)));
         pass.setUniform("Sampler0", atlas, this.terrainSampler);
         pass.setUniform("Sampler2", this.lightmap.getTextureView(),
                 RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
         final RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         for (final ChunkSectionLayer layer : layers) {
-            pass.setPipeline(RenderSystem.getCompiledPipeline(layer.pipeline(false)));
+            pass.setPipeline(RenderSystem.getCompiledPipeline(layer.pipeline(false, false, false, false, null, false),
+                    pass.activeSubpass()));
             for (int n = 0; n < sections.size(); n++) {
                 final int i = backToFront ? sections.size() - 1 - n : n;
                 final RemoteViewMeshes.LayerMesh mesh = sections.get(i).layers.get(layer);
                 if (mesh == null) {
                     continue;
                 }
-                pass.setUniform("ChunkSection", sectionUniforms[i]);
-                pass.setVertexBuffer(0, mesh.vertices.slice());
+                pass.setUniform("ChunkSection", sectionUniforms[i * ChunkSectionLayer.values().length
+                        + layer.ordinal()]);
+                pass.setUniform("TerrainVertexBuffer", mesh.vertices.slice());
                 if (mesh.indices != null) {
                     pass.setIndexBuffer(mesh.indices, mesh.indexType);
                 } else {

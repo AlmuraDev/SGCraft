@@ -44,12 +44,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.ClickEvent;
@@ -475,7 +475,7 @@ public final class MalpConsoleScreen extends Screen {
         if (Math.abs(off) < MalpConsoleScreen.STEER_DEAD) {
             return 0;
         }
-        return (float) Mth.clamp(off / MalpConsoleScreen.STEER_REACH, -1, 1);
+        return (float) Math.clamp(off / MalpConsoleScreen.STEER_REACH, -1, 1);
     }
 
     @Override
@@ -490,9 +490,9 @@ public final class MalpConsoleScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        final float partialTick = graphics.deltaTracker().getGameTimeDeltaPartialTick(false);
+        super.extractRenderState(graphics);
         this.panel(graphics);
         final boolean live = this.state.feed() == Feed.LIVE;
         final boolean picture = live && RemoteViewRenderer.extract(graphics, this.feedLeft + 2, this.feedTop + 2,
@@ -605,7 +605,7 @@ public final class MalpConsoleScreen extends Screen {
                 final int height = Math.min(MalpConsoleScreen.STATIC_TILE, this.feedBottom - y);
                 final int u = this.noise.nextInt(MalpConsoleScreen.STATIC_SIZE - MalpConsoleScreen.STATIC_TILE);
                 final int v = this.noise.nextInt(MalpConsoleScreen.STATIC_SIZE - MalpConsoleScreen.STATIC_TILE);
-                graphics.blit(RenderPipelines.GUI_TEXTURED, MalpConsoleScreen.STATIC, x, y, u, v, width, height,
+                graphics.blit(GuiPipeline.TEXTURED, MalpConsoleScreen.STATIC, x, y, u, v, width, height,
                         MalpConsoleScreen.STATIC_SIZE, MalpConsoleScreen.STATIC_SIZE, MalpConsoleScreen.STATIC_TINT);
             }
         }

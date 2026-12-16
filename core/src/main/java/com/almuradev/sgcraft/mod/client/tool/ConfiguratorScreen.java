@@ -278,7 +278,7 @@ public final class ConfiguratorScreen extends Screen {
         final int left = this.width / 2 - 155;
         final MenuTabBar.Builder bar = MenuTabBar.builder(this.tabs, this.width);
         for (final Page each : Page.values()) {
-            bar.addTab(new PageTab(each));
+            bar.addTab(PageTab.title(each), new PageTab(each));
         }
         this.tabBar = this.addRenderableWidget(bar.build());
         this.tabBar.selectTab(this.page.ordinal(), false);
@@ -306,10 +306,13 @@ public final class ConfiguratorScreen extends Screen {
         private final Page page;
 
         PageTab(final Page page) {
-            super(Component.translatableWithFallback(
-                    "screen.sgcraft.configurator." + page.name().toLowerCase(Locale.ROOT),
-                    page.name().charAt(0) + page.name().substring(1).toLowerCase(Locale.ROOT)));
             this.page = page;
+        }
+
+        static Component title(final Page page) {
+            return Component.translatableWithFallback(
+                    "screen.sgcraft.configurator." + page.name().toLowerCase(Locale.ROOT),
+                    page.name().charAt(0) + page.name().substring(1).toLowerCase(Locale.ROOT));
         }
     }
 
@@ -856,9 +859,8 @@ public final class ConfiguratorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(this.font, Component.literal(this.title.getString() + ": "
                 + (this.state.gate().address().isEmpty() ? "?" : this.state.gate().address())),
                 this.width / 2, 30, 0xFFFFFFFF);

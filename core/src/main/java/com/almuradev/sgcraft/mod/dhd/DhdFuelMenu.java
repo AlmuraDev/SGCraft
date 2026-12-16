@@ -92,7 +92,7 @@ public final class DhdFuelMenu extends AbstractContainerMenu {
         this.data = data;
         fuel.startOpen(inventory.player);
         for (int x = 0; x < DhdFuelMenu.SLOTS; x++) {
-            this.addSlot(new Slot(fuel, x, 44 + x * 18, 20) {
+            this.addSlot(new Slot(fuel, x, 44 + x * 18, 20, Slot.Section.FUEL) {
                 @Override
                 public boolean mayPlace(final ItemStack stack) {
                     return stack.is(SGItems.NAQUADAH);

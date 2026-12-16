@@ -597,7 +597,7 @@ final class RemoteView {
     }
 
     private static int channel(final float value) {
-        return Mth.clamp(Math.round(value * 255), 0, 255);
+        return Math.clamp(Math.round(value * 255), 0, 255);
     }
 
     private void send(final ServerPlayer player, final CustomPacketPayload payload) {

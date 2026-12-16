@@ -50,8 +50,8 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -297,7 +297,7 @@ final class SGMalpCommands {
 
     private static RequiredArgumentBuilder<CommandSourceStack, String> malpArgument() {
         return Commands.argument("malp", StringArgumentType.string()).suggests((context, builder) ->
-                SharedSuggestionProvider.suggest(MalpRegistry.get(context.getSource().getServer()).all().stream()
+                SuggestionContext.suggest(MalpRegistry.get(context.getSource().getServer()).all().stream()
                         .map(entry -> StringArgumentType.escapeIfRequired(entry.name())), builder));
     }
 

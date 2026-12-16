@@ -101,7 +101,7 @@ public final class GateBaseMenu extends AbstractContainerMenu {
         this.data = data;
         camouflage.startOpen(inventory.player);
         for (int x = 0; x < GateBaseMenu.SLOTS; x++) {
-            this.addSlot(new Slot(camouflage, x, GateBaseMenu.SLOTS_X + x * 18, GateBaseMenu.SLOTS_Y) {
+            this.addSlot(new Slot(camouflage, x, GateBaseMenu.SLOTS_X + x * 18, GateBaseMenu.SLOTS_Y, Slot.Section.CONTAINER) {
                 @Override
                 public boolean mayPlace(final ItemStack stack) {
                     return StargateBaseBlockEntity.isCamouflage(stack);
@@ -121,7 +121,7 @@ public final class GateBaseMenu extends AbstractContainerMenu {
         }
         this.addStandardInventorySlots(inventory, GateBaseMenu.SLOTS_X, GateBaseMenu.INVENTORY_Y);
         for (int x = 0; x < GateBaseMenu.ZPM_SLOTS; x++) {
-            this.addSlot(new Slot(zpms, x, GateBaseMenu.ZPM_X + x * 18, GateBaseMenu.SLOTS_Y) {
+            this.addSlot(new Slot(zpms, x, GateBaseMenu.ZPM_X + x * 18, GateBaseMenu.SLOTS_Y, Slot.Section.CONTAINER) {
                 @Override
                 public boolean mayPlace(final ItemStack stack) {
                     return ZpmItem.is(stack) && GateBaseMenu.this.takesZpms();

@@ -28,8 +28,11 @@ package com.almuradev.sgcraft.mod.client.view;
 import com.almuradev.sgcraft.mod.SGCraft;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
@@ -93,7 +96,7 @@ public final class RemoteViewDisplays {
         // How far the display was from the camera when last asked for, squared
         private double distance;
         private @Nullable DisplayTexture texture;
-        // Whether the texture is in the texture manager, which closes it when it is released
+        // Whether the texture is in the texture manager
         private boolean registered;
 
         private Slot(final int index) {
@@ -102,27 +105,41 @@ public final class RemoteViewDisplays {
     }
 
     // A display's picture, as the texture manager hands it to the game's renderers
-    private static final class DisplayTexture extends AbstractTexture {
+    private static final class DisplayTexture implements TextureHandle {
 
         private final RemoteViewTarget target;
+        private final GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+        private @Nullable GpuTextureView textureView;
         private boolean closed;
 
         private DisplayTexture(final String label) {
             this.target = new RemoteViewTarget(label);
-            this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
         }
 
         // Takes the target's texture as drawn, and says whether there is one
         private boolean update() {
-            this.texture = this.target.color();
-            this.textureView = this.target.colorView();
-            return this.textureView != null;
+            final GpuTextureView view = this.target.colorView();
+            if (view != null) {
+                this.textureView = view;
+            }
+            return view != null;
+        }
+
+        @Override
+        public GpuTextureView textureView() {
+            if (this.textureView == null) {
+                throw new IllegalStateException("The remote view display hasn't been drawn yet");
+            }
+            return this.textureView;
+        }
+
+        @Override
+        public GpuSampler sampler() {
+            return this.sampler;
         }
 
         // The target owns the texture, so it is closed once, by the target
-        @Override
-        public void close() {
-            this.texture = null;
+        private void close() {
             this.textureView = null;
             if (!this.closed) {
                 this.closed = true;
@@ -249,7 +266,8 @@ public final class RemoteViewDisplays {
                 minecraft.gameRenderer.featureRenderDispatcher(), partialTick) && texture.update()) {
             // Handed to the texture manager once it has something in it, as the game's renderers find it there
             if (!slot.registered) {
-                minecraft.getTextureManager().register(slot.id, texture);
+                minecraft.getTextureManager().registerProvider(slot.id, new ExternalTextureProvider(texture, (id, dir) -> {
+                }));
                 slot.registered = true;
             }
             slot.drawn = true;
@@ -279,9 +297,10 @@ public final class RemoteViewDisplays {
         slot.scene = -1;
         slot.drawn = false;
         if (slot.registered) {
-            // Closes the texture, and the target it draws into
             Minecraft.getInstance().getTextureManager().release(slot.id);
-        } else if (slot.texture != null) {
+        }
+        if (slot.texture != null) {
+            // Closes the target it draws into, with its texture
             slot.texture.close();
         }
         slot.texture = null;

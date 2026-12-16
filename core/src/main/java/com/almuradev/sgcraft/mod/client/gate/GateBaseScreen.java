@@ -31,9 +31,9 @@ import com.almuradev.sgcraft.mod.SGCraft;
 import com.almuradev.sgcraft.mod.gate.GateBaseMenu;
 import com.almuradev.sgcraft.mod.tool.ToolPayloads.GateInfo;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -65,10 +65,9 @@ public final class GateBaseScreen extends AbstractContainerScreen<GateBaseMenu> 
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, GateBaseScreen.TEXTURE, this.leftPos, this.topPos, 0, 0,
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, GateBaseScreen.TEXTURE, this.leftPos, this.topPos, 0, 0,
                 this.imageWidth, this.imageHeight, 256, 256);
         this.panel.draw(graphics, this.font, this.leftPos, this.topPos, this.title);
         // A supergate's ZPM slots, which the original's art has no room drawn for
@@ -83,7 +82,7 @@ public final class GateBaseScreen extends AbstractContainerScreen<GateBaseMenu> 
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY) {
+    protected void extractLabels(final GuiGraphicsExtractor graphics) {
         // Over the camouflage slots, as the original labels them; the inventory has no label
         if (this.menu.standing()) {
             GateAddressPanel.centered(graphics, this.font, Component.translatableWithFallback(

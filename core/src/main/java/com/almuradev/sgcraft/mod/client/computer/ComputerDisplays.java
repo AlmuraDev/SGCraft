@@ -25,11 +25,11 @@
 
 package com.almuradev.sgcraft.mod.client.computer;
 
+import com.almuradev.sgcraft.mod.client.UploadableTexture;
 import com.almuradev.sgcraft.mod.SGCraft;
 import com.almuradev.sgcraft.mod.computer.DialingTerminal;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -85,7 +85,7 @@ public final class ComputerDisplays {
             display.canvas.copyTo(display.texture.getPixels());
             display.texture.upload();
             if (!display.registered) {
-                minecraft.getTextureManager().register(display.id, display.texture);
+                display.texture.register(display.id);
                 display.registered = true;
             }
         }
@@ -117,7 +117,7 @@ public final class ComputerDisplays {
 
         final Identifier id;
         final ComputerCanvas canvas = new ComputerCanvas(ComputerDisplay.WIDTH, ComputerDisplay.HEIGHT);
-        final DynamicTexture texture;
+        final UploadableTexture texture;
         long painted = Long.MIN_VALUE / 2;
         // What it showed when last painted, but for its moving parts
         ComputerDisplay.@Nullable View shown;
@@ -126,17 +126,15 @@ public final class ComputerDisplays {
 
         Display(final String name) {
             this.id = SGCraft.id("dynamic/dialing_computer_" + name);
-            this.texture = new DynamicTexture(() -> "SGCraft dialing computer " + name, ComputerDisplay.WIDTH,
+            this.texture = new UploadableTexture(() -> "SGCraft dialing computer " + name, ComputerDisplay.WIDTH,
                     ComputerDisplay.HEIGHT, true);
         }
 
         void free() {
             if (this.registered) {
-                // Closes the texture too
                 Minecraft.getInstance().getTextureManager().release(this.id);
-            } else {
-                this.texture.close();
             }
+            this.texture.close();
         }
     }
 }

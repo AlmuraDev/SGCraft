@@ -39,14 +39,15 @@ import com.almuradev.sgcraft.mod.gate.DialView;
 import com.almuradev.sgcraft.mod.sound.SGSounds;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -191,13 +192,14 @@ public final class DhdScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        super.extractRenderState(graphics);
         final DialStyle style = this.style();
         final boolean pegasus = style == DialStyle.PEGASUS;
         final int half = this.size / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, DhdScreen.texture(pegasus ? "pegasus_face" : "milkyway_face"),
+        graphics.blit(GuiPipeline.TEXTURED, DhdScreen.texture(pegasus ? "pegasus_face" : "milkyway_face"),
                 this.centerX - half, this.centerY - half, 0, 0, this.size, this.size, 512, 512, 512, 512);
         final List<Symbol> lit = this.lit();
         final int glowColor = pegasus ? ARGB.color(255, 60, 170, 255) : ARGB.color(255, 255, 140, 20);
@@ -221,7 +223,7 @@ public final class DhdScreen extends Screen {
             final int y = (int) Math.round(at[1]) + (down ? 1 : 0);
             if (on) {
                 final int g = glyph * 2;
-                graphics.blit(RenderPipelines.GUI_TEXTURED, DhdScreen.GLOW, x - g / 2, y - g / 2, 0, 0, g, g, 128, 128,
+                graphics.blit(GuiPipeline.TEXTURED, DhdScreen.GLOW, x - g / 2, y - g / 2, 0, 0, g, g, 128, 128,
                         128, 128, glowColor);
             }
             // Unlit, as the gate shows its symbols; lit, bright in the style's color
@@ -245,10 +247,10 @@ public final class DhdScreen extends Screen {
         final int domeColor = domeDown ? ARGB.scaleRGB(domeTint, 0.75F) : domeTint;
         if (active) {
             final int g = (int) (dome * 1.5);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, DhdScreen.GLOW, this.centerX - g / 2, this.centerY - g / 2, 0,
+            graphics.blit(GuiPipeline.TEXTURED, DhdScreen.GLOW, this.centerX - g / 2, this.centerY - g / 2, 0,
                     0, g, g, 128, 128, 128, 128, glowColor);
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, DhdScreen.DOME, this.centerX - dome / 2,
+        graphics.blit(GuiPipeline.TEXTURED, DhdScreen.DOME, this.centerX - dome / 2,
                 this.centerY - dome / 2 + (domeDown ? 1 : 0), 0, 0, dome, dome, 128, 128, 128, 128, domeColor);
         // The address so far, above the DHD
         final StringBuilder address = new StringBuilder();
@@ -274,7 +276,7 @@ public final class DhdScreen extends Screen {
         graphics.pose().pushMatrix();
         graphics.pose().translate(this.centerX, this.centerY);
         graphics.pose().rotate((float) (2 * Math.PI * slot / count));
-        graphics.blit(RenderPipelines.GUI_TEXTURED, outer ? DhdScreen.OUTLINE_OUTER : DhdScreen.OUTLINE_INNER, -half,
+        graphics.blit(GuiPipeline.TEXTURED, outer ? DhdScreen.OUTLINE_OUTER : DhdScreen.OUTLINE_INNER, -half,
                 -half, 0, 0, this.size, this.size, 512, 512, 512, 512, color);
         graphics.pose().popMatrix();
     }
@@ -283,13 +285,13 @@ public final class DhdScreen extends Screen {
     private void drawGlyph(final GuiGraphicsExtractor graphics, final Symbol symbol, final boolean pegasus,
             final int x, final int y, final int size, final int color) {
         if (pegasus && symbol.index() < Symbol.GIZA.index()) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, DhdScreen.texture("pegasus_glyphs"), x, y,
+            graphics.blit(GuiPipeline.TEXTURED, DhdScreen.texture("pegasus_glyphs"), x, y,
                     symbol.index() % 6 * 128, symbol.index() / 6 * 128, size, size, 128, 128, 768, 768, color);
             return;
         }
         // The Milky Way sheet: ten to a row, in the order of the symbols
         final int cell = symbol.index();
-        graphics.blit(RenderPipelines.GUI_TEXTURED, DhdScreen.texture("milkyway_glyphs"), x, y, cell % 10 * 48,
+        graphics.blit(GuiPipeline.TEXTURED, DhdScreen.texture("milkyway_glyphs"), x, y, cell % 10 * 48,
                 cell / 10 * 48, size, size, 48, 48, 512, 256, color);
     }
 
@@ -426,8 +428,8 @@ public final class DhdScreen extends Screen {
 
     private void click(final boolean center) {
         if (this.minecraft != null) {
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SGSounds.dhdPress(this.style(), center),
-                    1.0F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(
+                    Holder.direct(SGSounds.dhdPress(this.style(), center)), 1.0F, 0.25F));
         }
     }
 

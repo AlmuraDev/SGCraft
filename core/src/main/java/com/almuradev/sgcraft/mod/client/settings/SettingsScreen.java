@@ -329,7 +329,7 @@ public final class SettingsScreen extends Screen {
             this.page = pages.keySet().iterator().next();
         }
         final MenuTabBar.Builder bar = MenuTabBar.builder(this.tabs, this.width);
-        pages.forEach((id, title) -> bar.addTab(new PageTab(id, title)));
+        pages.forEach((id, title) -> bar.addTab(title, new PageTab(id)));
         this.tabBar = this.addRenderableWidget(bar.build());
         this.tabBar.selectTab(new ArrayList<>(pages.keySet()).indexOf(this.page), false);
         this.tabBar.arrangeElements(this.width);
@@ -379,8 +379,7 @@ public final class SettingsScreen extends Screen {
 
         private final String page;
 
-        PageTab(final String page, final Component title) {
-            super(title);
+        PageTab(final String page) {
             this.page = page;
         }
     }
@@ -681,9 +680,8 @@ public final class SettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         final int center = this.width / 2;
         final Component note = this.unsaved() ? Component.translatableWithFallback(
                 "screen.sgcraft.settings.unsaved", "Changes not saved yet. Save keeps them, and Discard drops them")
@@ -746,6 +744,13 @@ public final class SettingsScreen extends Screen {
         public int getRowWidth() {
             return SettingsScreen.WIDTH - 12;
         }
+
+        // Its scroll bar is drawn just past its right edge, where a screen hands it no clicks; it takes them there too,
+        // so the bar can be pressed and dragged
+        @Override
+        public boolean isMouseOver(final double x, final double y) {
+            return super.isMouseOver(x, y) || this.scrollable() && this.isOverScrollbar(x, y);
+        }
     }
 
     abstract static class Row extends ObjectSelectionList.Entry<Row> {
@@ -767,8 +772,8 @@ public final class SettingsScreen extends Screen {
         }
 
         @Override
-        public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                final boolean hovered, final float a) {
+        public void extractContent(final GuiGraphicsExtractor graphics, final boolean hovered) {
+            final float a = graphics.deltaTracker().getGameTimeDeltaPartialTick(false);
             final SettingsScreen screen = SettingsScreen.this;
             final World world = this.world;
             graphics.text(screen.font, world.id(), this.getContentX() + 2, this.getContentY() + 1, 0xFFFFFFFF);
@@ -815,8 +820,8 @@ public final class SettingsScreen extends Screen {
         }
 
         @Override
-        public void extractContent(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-                final boolean hovered, final float a) {
+        public void extractContent(final GuiGraphicsExtractor graphics, final boolean hovered) {
+            final float a = graphics.deltaTracker().getGameTimeDeltaPartialTick(false);
             final SettingsScreen screen = SettingsScreen.this;
             final Group group = this.group;
             final boolean gone = group.symbolNext().isEmpty();

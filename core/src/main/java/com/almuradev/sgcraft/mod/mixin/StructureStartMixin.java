@@ -29,6 +29,7 @@ import com.almuradev.sgcraft.mod.worldgen.StargatePiece;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
@@ -49,7 +50,7 @@ abstract class StructureStartMixin {
 
     // The monument's pieces as it rebuilt them, with the gate's from the save added back: it changes what the call
     // returned rather than redirecting it, so it chains with any other mod's hook on the same call
-    @ModifyExpressionValue(method = "loadStaticStart", at = @At(value = "INVOKE",
+    @ModifyExpressionValue(method = "load", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/levelgen/structure/structures/OceanMonumentStructure;"
                     + "regeneratePiecesAfterLoad(Lnet/minecraft/world/level/ChunkPos;J"
                     + "Lnet/minecraft/world/level/levelgen/structure/pieces/PiecesContainer;)"
@@ -61,9 +62,9 @@ abstract class StructureStartMixin {
         return new PiecesContainer(pieces);
     }
 
-    @Inject(method = "loadStaticStart", at = @At("RETURN"))
+    @Inject(method = "load", at = @At("RETURN"))
     private static void sgcraft$reanchor(final StructurePieceSerializationContext context, final CompoundTag tag,
-            final long seed, final CallbackInfoReturnable<StructureStart> cir) {
+            final long seed, final Structure structure, final CallbackInfoReturnable<StructureStart> cir) {
         final StructureStart start = cir.getReturnValue();
         if (start != null) {
             StargatePiece.reanchor(start.getPieces());

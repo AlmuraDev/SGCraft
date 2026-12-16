@@ -87,7 +87,7 @@ public final class StargatePiece extends TemplateStructurePiece {
             final Rotation rotation, final StructureGate.Foundation foundation, final BlockState foundationBlock,
             final int chevrons, final boolean tokra) {
         super(StargatePiece.TYPE, 0, templates, template, template.toString(),
-                StargatePiece.settings(templates.getOrCreate(template), rotation), position);
+                StargatePiece.settings(templates.getOrEmpty(template), rotation), position);
         this.rotation = rotation;
         this.foundation = foundation;
         this.foundationBlock = foundationBlock;
@@ -97,7 +97,7 @@ public final class StargatePiece extends TemplateStructurePiece {
 
     private StargatePiece(final StructurePieceSerializationContext context, final CompoundTag tag) {
         super(StargatePiece.TYPE, tag, context.structureTemplateManager(), template -> StargatePiece.settings(
-                context.structureTemplateManager().getOrCreate(template),
+                context.structureTemplateManager().getOrEmpty(template),
                 tag.read("rotation", Rotation.CODEC).orElse(Rotation.NONE)));
         this.rotation = tag.read("rotation", Rotation.CODEC).orElse(Rotation.NONE);
         this.foundation = tag.read("foundation", StructureGate.Foundation.CODEC)

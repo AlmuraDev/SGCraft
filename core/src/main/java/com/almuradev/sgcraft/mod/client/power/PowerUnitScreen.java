@@ -28,8 +28,8 @@ package com.almuradev.sgcraft.mod.client.power;
 import com.almuradev.sgcraft.mod.SGCraft;
 import com.almuradev.sgcraft.mod.power.PowerUnitMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -75,12 +75,11 @@ public final class PowerUnitScreen extends AbstractContainerScreen<PowerUnitMenu
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, PowerUnitScreen.BACKGROUND, this.leftPos, this.topPos, 0.0F, 0.0F,
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, PowerUnitScreen.BACKGROUND, this.leftPos, this.topPos, 0.0F, 0.0F,
                 PowerUnitScreen.WIDTH, PowerUnitScreen.HEIGHT, PowerUnitScreen.WIDTH, PowerUnitScreen.HEIGHT);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, PowerUnitScreen.PANEL, this.leftPos + PowerUnitScreen.PANEL_X,
+        graphics.blit(GuiPipeline.TEXTURED, PowerUnitScreen.PANEL, this.leftPos + PowerUnitScreen.PANEL_X,
                 this.topPos + PowerUnitScreen.PANEL_Y, 0.0F, 0.0F, PowerUnitScreen.PANEL_WIDTH,
                 PowerUnitScreen.PANEL_HEIGHT, PowerUnitScreen.PANEL_WIDTH, PowerUnitScreen.PANEL_HEIGHT);
         final long capacity = this.menu.capacity();
@@ -94,7 +93,7 @@ public final class PowerUnitScreen extends AbstractContainerScreen<PowerUnitMenu
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int xm, final int ym) {
+    protected void extractLabels(final GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, PowerUnitScreen.TEXT_COLOR, false);
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY,
                 PowerUnitScreen.TEXT_COLOR, false);

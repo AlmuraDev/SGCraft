@@ -183,9 +183,8 @@ public final class CityShieldScreen extends AbstractContainerScreen<CityShieldMe
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         final int x = this.leftPos;
         final int y = this.topPos;
         graphics.fill(x, y, x + this.imageWidth, y + this.imageHeight, CityShieldScreen.EDGE);
@@ -198,7 +197,7 @@ public final class CityShieldScreen extends AbstractContainerScreen<CityShieldMe
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int xm, final int ym) {
+    protected void extractLabels(final GuiGraphicsExtractor graphics) {
         final int left = 8;
         graphics.text(this.font, this.title, (this.imageWidth - this.font.width(this.title)) / 2, 8,
                 CityShieldScreen.TEXT, false);

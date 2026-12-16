@@ -85,8 +85,7 @@ public final class StrataHost extends StrataScreen {
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float a) {
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
         // The world shows as it is
     }
 }

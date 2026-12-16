@@ -34,6 +34,7 @@ import com.almuradev.sgcraft.mod.zpm.ZpmItem;
 import com.almuradev.sgcraft.mod.zpm.ZpmSettings;
 import com.almuradev.sgcraft.mod.zpm.Zpms;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.UUIDUtil;
@@ -642,7 +643,7 @@ public final class CityShieldBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(final HolderGetter.Provider registries) {
         return this.saveCustomOnly(registries);
     }
 }

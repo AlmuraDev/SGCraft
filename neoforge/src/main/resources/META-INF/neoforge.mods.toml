@@ -8,6 +8,7 @@ modId = "${mod_id}"
 version = "${version}"
 displayName = "${mod_name}"
 displayURL = "https://github.com/AlmuraDev/SGCraft"
+iconFile = "sgcraft.png"
 credits = "${credits}"
 authors = "${mod_author}"
 description = '''${description}'''

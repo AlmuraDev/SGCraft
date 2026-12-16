@@ -37,6 +37,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Unit;
@@ -60,7 +61,7 @@ public final class SGDataComponents {
     public static final DataComponentType<List<Address>> LOCKED_ADDRESSES =
             DataComponentType.<List<Address>>builder()
                     .persistent(Address.CODEC.listOf())
-                    .networkSynchronized(ByteBufCodecs.fromCodec(Address.CODEC.listOf()))
+                    .networkSynchronized(ByteBufCodecs.fromCodec(Address.CODEC.listOf(), NbtAccounter::defaultQuota))
                     .build();
 
     /** The gates on a gate control tablet's list, in the order its screen lists them. */
@@ -84,7 +85,8 @@ public final class SGDataComponents {
 
     /** The settings of a MALP item's MALP, which the MALP placed from it keeps; absent for the defaults. */
     public static final DataComponentType<MalpOptions> MALP_OPTIONS = DataComponentType.<MalpOptions>builder()
-            .persistent(MalpOptions.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(MalpOptions.CODEC)).build();
+            .persistent(MalpOptions.CODEC)
+            .networkSynchronized(ByteBufCodecs.fromCodec(MalpOptions.CODEC, NbtAccounter::defaultQuota)).build();
 
     /** The MALPs a MALP tablet is paired with, by UUID, in the order they were paired. */
     public static final DataComponentType<List<UUID>> TABLET_MALPS = DataComponentType.<List<UUID>>builder()

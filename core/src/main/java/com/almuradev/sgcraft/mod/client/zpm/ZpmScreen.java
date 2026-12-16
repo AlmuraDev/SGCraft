@@ -29,8 +29,8 @@ import com.almuradev.sgcraft.mod.SGCraft;
 import com.almuradev.sgcraft.mod.zpm.ZpmDevice;
 import com.almuradev.sgcraft.mod.zpm.ZpmMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -67,15 +67,14 @@ public final class ZpmScreen extends AbstractContainerScreen<ZpmMenu> {
     }
 
     @Override
-    public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, this.hub() ? ZpmScreen.HUB : ZpmScreen.SINGLE, this.leftPos,
+    public void extractBackground(final GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, this.hub() ? ZpmScreen.HUB : ZpmScreen.SINGLE, this.leftPos,
                 this.topPos, 0.0F, 0.0F, ZpmScreen.WIDTH, ZpmScreen.HEIGHT, ZpmScreen.TEXTURE, ZpmScreen.TEXTURE);
     }
 
     @Override
-    protected void extractLabels(final GuiGraphicsExtractor graphics, final int xm, final int ym) {
+    protected void extractLabels(final GuiGraphicsExtractor graphics) {
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, ZpmScreen.TEXT_COLOR, false);
         graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY,
                 ZpmScreen.TEXT_COLOR, false);

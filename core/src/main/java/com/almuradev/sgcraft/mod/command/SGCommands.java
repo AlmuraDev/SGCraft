@@ -54,11 +54,11 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.Coordinates;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
@@ -258,7 +258,7 @@ public final class SGCommands {
 
     private static ArgumentBuilder<CommandSourceStack, ?> type(final GateFinder finder) {
         return Commands.argument("type", IdentifierArgument.id())
-                .suggests((context, builder) -> SharedSuggestionProvider.suggestResource(
+                .suggests((context, builder) -> SuggestionContext.suggestResource(
                         SGCommands.gateTypes(context.getSource()).keySet(), builder))
                 .executes(context -> SGCommands.setType(context.getSource(), finder.find(context),
                         IdentifierArgument.getId(context, "type")));

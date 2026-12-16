@@ -50,8 +50,8 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -86,7 +86,7 @@ final class SGAddressCommands {
 
     // The groups the server will next start with, to suggest
     private static final SuggestionProvider<CommandSourceStack> GROUPS = (context, builder) ->
-            SharedSuggestionProvider.suggest(Stream.concat(Stream.of(AddressSettings.DEFAULT_GROUP),
+            SuggestionContext.suggest(Stream.concat(Stream.of(AddressSettings.DEFAULT_GROUP),
                     SGConfig.load().addresses().groups().keySet().stream()).distinct(), builder);
 
     private SGAddressCommands() {
@@ -106,7 +106,7 @@ final class SGAddressCommands {
                                                 SGAddressCommands.chunks(context))))))
                 .then(Commands.literal("point_of_origin")
                         .then(Commands.argument("symbol", StringArgumentType.string())
-                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                .suggests((context, builder) -> SuggestionContext.suggest(
                                         new String[] {"giza", "none"}, builder))
                                 .executes(context -> SGAddressCommands.change(context, Kind.POINT_OF_ORIGIN,
                                         Optional.empty(), "", SGAddressCommands.origin(context)))
@@ -137,7 +137,7 @@ final class SGAddressCommands {
                                         .executes(context -> SGAddressCommands.change(context, Kind.CREATE_GROUP,
                                                 Optional.empty(), SGAddressCommands.name(context, "name"), ""))
                                         .then(Commands.argument("symbol", StringArgumentType.string())
-                                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                                .suggests((context, builder) -> SuggestionContext.suggest(
                                                         new String[] {"auto"}, builder))
                                                 .executes(context -> SGAddressCommands.change(context,
                                                         Kind.CREATE_GROUP, Optional.empty(),
@@ -152,7 +152,7 @@ final class SGAddressCommands {
                                 .then(Commands.argument("name", StringArgumentType.word())
                                         .suggests(SGAddressCommands.GROUPS)
                                         .then(Commands.argument("symbol", StringArgumentType.string())
-                                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
+                                                .suggests((context, builder) -> SuggestionContext.suggest(
                                                         new String[] {"auto", "giza"}, builder))
                                                 .executes(context -> SGAddressCommands.change(context,
                                                         Kind.GROUP_SYMBOL, Optional.empty(),

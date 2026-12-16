@@ -153,9 +153,8 @@ public final class ObeliskScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         final int left = this.width / 2 - ObeliskScreen.WIDTH / 2;
         int y = this.height / 2 - 90;
         graphics.centeredText(this.font, this.title, this.width / 2, y - 16, 0xFFFFFFFF);

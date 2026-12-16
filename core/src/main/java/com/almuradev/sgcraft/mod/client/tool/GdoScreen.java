@@ -106,13 +106,13 @@ public final class GdoScreen extends Screen {
         final int iris = gate == null ? GateInfo.NO_IRIS : gate.iris();
         final boolean shield = gate != null && gate.shield();
         if (open != null) {
-            open.visible = gate != null;
+            open.setVisible(gate != null);
             open.active = iris == IrisState.CLOSED.ordinal();
             open.setMessage(shield ? Component.translatableWithFallback("screen.sgcraft.gdo.lower_shield",
                     "Deactivate Shield") : Component.translatableWithFallback("screen.sgcraft.gdo.open", "Open Iris"));
         }
         if (close != null) {
-            close.visible = gate != null;
+            close.setVisible(gate != null);
             close.active = iris == IrisState.OPEN.ordinal();
             close.setMessage(shield ? Component.translatableWithFallback("screen.sgcraft.gdo.raise_shield",
                     "Activate Shield") : Component.translatableWithFallback("screen.sgcraft.gdo.close", "Close Iris"));
@@ -125,7 +125,7 @@ public final class GdoScreen extends Screen {
         if (this.disconnect != null) {
             // Shown only while the wormhole is open, as in 2.2.x, not while dialing or closing
             final String gate = this.state.local().state();
-            this.disconnect.visible = gate.equals("opening") || gate.equals("connected");
+            this.disconnect.setVisible(gate.equals("opening") || gate.equals("connected"));
             this.disconnect.active = this.state.canDisconnect();
         }
     }
@@ -143,9 +143,8 @@ public final class GdoScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         graphics.centeredText(this.font, this.title, this.width / 2, 8, 0xFFFFFFFF);
         final int localX = this.width / 2 - GdoScreen.PANEL / 2 - 10;
         final int remoteX = this.width / 2 + GdoScreen.PANEL / 2 + 10;

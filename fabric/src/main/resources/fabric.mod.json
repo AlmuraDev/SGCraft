@@ -16,6 +16,7 @@
         "issues": "https://github.com/AlmuraDev/SGCraft/issues"
     },
     "license": "${license}",
+    "icon": "sgcraft.png",
     "environment": "*",
     "accessWidener": "sgcraft.accesswidener",
     "mixins": [

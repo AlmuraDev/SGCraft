@@ -25,6 +25,7 @@
 
 package com.almuradev.sgcraft.mod.client.computer;
 
+import com.almuradev.sgcraft.mod.client.UploadableTexture;
 import com.almuradev.sgcraft.api.address.Symbol;
 import com.almuradev.sgcraft.mod.SGCraft;
 import com.almuradev.sgcraft.mod.block.entity.DialingComputerBlockEntity;
@@ -39,14 +40,14 @@ import com.almuradev.sgcraft.mod.sound.SGSounds;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -231,8 +232,8 @@ public final class DialingComputerScreen extends Screen {
             // A mechanical key's tap, a little different each time; the big keys have their own, deeper ones
             final boolean big = kind != ComputerKeyboard.Kind.SYMBOL;
             final float pitch = 1.0F + (float) (Math.random() - 0.5) * 0.06F;
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(big ? SGSounds.COMPUTER_KEY_BIG
-                    : SGSounds.COMPUTER_KEY, pitch, 0.6F));
+            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(
+                    Holder.direct(big ? SGSounds.COMPUTER_KEY_BIG : SGSounds.COMPUTER_KEY), pitch, 0.6F));
         }
         switch (kind) {
             case SYMBOL -> {
@@ -386,9 +387,11 @@ public final class DialingComputerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY,
-            final float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        final int mouseX = graphics.mouseX();
+        final int mouseY = graphics.mouseY();
+        final float partialTick = graphics.deltaTracker().getGameTimeDeltaPartialTick(false);
+        super.extractRenderState(graphics);
         final DialingTerminal entity = this.entity();
         if (entity == null || this.minecraft.level == null) {
             return;
@@ -408,7 +411,7 @@ public final class DialingComputerScreen extends Screen {
         graphics.pose().pushMatrix();
         graphics.pose().translate(this.left, this.top);
         graphics.pose().scale(this.scale, this.scale);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, picture, 0, 0, 0, 0, ComputerDisplay.WIDTH,
+        graphics.blit(GuiPipeline.TEXTURED, picture, 0, 0, 0, 0, ComputerDisplay.WIDTH,
                 ComputerDisplay.HEIGHT, ComputerDisplay.WIDTH, ComputerDisplay.HEIGHT, ComputerDisplay.WIDTH,
                 ComputerDisplay.HEIGHT);
         this.keyboardPicture.blit(graphics, this.minecraft, 0, DialingComputerScreen.KEYBOARD_TOP);
@@ -439,7 +442,7 @@ public final class DialingComputerScreen extends Screen {
 
         final ComputerCanvas canvas;
         private final Identifier id;
-        private @Nullable DynamicTexture texture;
+        private @Nullable UploadableTexture texture;
 
         Picture(final String name, final int width, final int height) {
             this.canvas = new ComputerCanvas(width, height);
@@ -451,20 +454,20 @@ public final class DialingComputerScreen extends Screen {
             final int width = this.canvas.width;
             final int height = this.canvas.height;
             if (this.texture == null) {
-                this.texture = new DynamicTexture(() -> "SGCraft dialing computer " + this.id.getPath(), width,
+                this.texture = new UploadableTexture(() -> "SGCraft dialing computer " + this.id.getPath(), width,
                         height, true);
-                minecraft.getTextureManager().register(this.id, this.texture);
+                this.texture.register(this.id);
             }
             this.canvas.copyTo(this.texture.getPixels());
             this.texture.upload();
-            graphics.blit(RenderPipelines.GUI_TEXTURED, this.id, x, y, 0, 0, width, height, width, height, width,
+            graphics.blit(GuiPipeline.TEXTURED, this.id, x, y, 0, 0, width, height, width, height, width,
                     height);
         }
 
         void release(final Minecraft minecraft) {
             if (this.texture != null) {
-                // Closes the texture too
                 minecraft.getTextureManager().release(this.id);
+                this.texture.close();
                 this.texture = null;
             }
         }

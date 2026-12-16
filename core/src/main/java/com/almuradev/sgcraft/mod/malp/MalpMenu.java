@@ -107,7 +107,7 @@ public final class MalpMenu extends AbstractContainerMenu {
         this.data = data;
         this.valid = valid;
         this.locked = locked;
-        this.addSlot(new Slot(battery, 0, 80, 35) {
+        this.addSlot(new Slot(battery, 0, 80, 35, Slot.Section.CONTAINER) {
             @Override
             public boolean mayPlace(final ItemStack stack) {
                 return stack.is(SGItems.BATTERY);

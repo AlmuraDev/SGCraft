@@ -37,8 +37,9 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.ParticleRenderPipelineVariant;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
@@ -242,22 +243,23 @@ final class RemoteViewWeather implements AutoCloseable {
             return;
         }
         final RenderSystem.AutoStorageIndexBuffer quads = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
-        pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.WEATHER));
+        pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.particle(
+                new RenderPipelines.ParticleParameters(ParticleRenderPipelineVariant.WEATHER, null)), pass.activeSubpass()));
         RenderSystem.bindDefaultUniforms(pass);
         pass.setUniform("DynamicTransforms", RenderSystem.getDynamicUniforms().writeTransform(view));
         pass.setUniform("Sampler2", lightmap, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
         pass.setIndexBuffer(quads.getBuffer(), quads.type());
         pass.setVertexBuffer(0, this.vertices.slice());
-        final AbstractTexture rainTexture = Minecraft.getInstance().getTextureManager()
+        final TextureHandle rainTexture = Minecraft.getInstance().getTextureManager()
                 .getTexture(RemoteViewWeather.RAIN);
-        final AbstractTexture snowTexture = Minecraft.getInstance().getTextureManager()
+        final TextureHandle snowTexture = Minecraft.getInstance().getTextureManager()
                 .getTexture(RemoteViewWeather.SNOW);
         if (!this.rain.isEmpty()) {
-            pass.setUniform("Sampler0", rainTexture.getTextureView(), rainTexture.getSampler());
+            pass.setUniform("Sampler0", rainTexture.textureView(), rainTexture.sampler());
             pass.drawIndexed(this.rain.size() * 6, 1, 0, 0, 0);
         }
         if (!this.snow.isEmpty()) {
-            pass.setUniform("Sampler0", snowTexture.getTextureView(), snowTexture.getSampler());
+            pass.setUniform("Sampler0", snowTexture.textureView(), snowTexture.sampler());
             pass.drawIndexed(this.snow.size() * 6, 1, this.rain.size() * 6, 0, 0);
         }
     }

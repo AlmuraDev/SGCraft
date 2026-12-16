@@ -155,7 +155,7 @@ public final class JumperShield {
         final double angle = yaw * Mth.DEG_TO_RAD;
         collector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) -> {
             for (final Hit hit : hits) {
-                final float age = Mth.clamp((float) ((time - hit.time()) / hit.life()), 0, 1);
+                final float age = Math.clamp((float) ((time - hit.time()) / hit.life()), 0, 1);
                 JumperShield.patch(pose, buffer, hit, age, angle);
             }
         });
@@ -211,10 +211,10 @@ public final class JumperShield {
         final float ripple = age * 0.9F + 0.08F;
         final float ring = (float) Math.exp(-Mth.square((out - ripple) / 0.12F)) * (1 - age) * 0.8F;
         final float weave = 0.75F + 0.25F * Mth.sin(round * 6 + out * 18) * Mth.sin(out * 25 - age * 6);
-        final float edge = 1 - Mth.clamp((out - 0.7F) / 0.3F, 0, 1);
+        final float edge = 1 - Math.clamp((out - 0.7F) / 0.3F, 0, 1);
         final float strength = hit.collapsed() ? 1 : Mth.lerp(hit.strength(), 0.55F, 1);
-        final float brightness = Mth.clamp((flash + ring) * weave * edge * strength, 0, 1);
-        final int color = hit.collapsed() ? JumperShield.FLARE : ARGB.srgbLerp(Mth.clamp(flash * 1.5F, 0, 1),
+        final float brightness = Math.clamp((flash + ring) * weave * edge * strength, 0, 1);
+        final int color = hit.collapsed() ? JumperShield.FLARE : ARGB.srgbLerp(Math.clamp(flash * 1.5F, 0, 1),
                 JumperShield.BLUE, JumperShield.CORE);
         return ARGB.color(Math.round(255 * brightness), color & 0xFFFFFF);
     }
@@ -273,7 +273,7 @@ public final class JumperShield {
         final float fromEnd = Math.min(down, Mth.PI - down);
         final float shimmer = (float) (0.75 + 0.25 * Math.sin(round * 5 + down * 8 - time * 0.4));
         if (rose) {
-            final float spread = Mth.clamp(age / JumperShield.RISE_TICKS, 0, 1) * Mth.HALF_PI;
+            final float spread = Math.clamp(age / JumperShield.RISE_TICKS, 0, 1) * Mth.HALF_PI;
             final float fading = age <= JumperShield.RISE_TICKS ? 1
                     : 1 - (age - JumperShield.RISE_TICKS) / JumperShield.RISE_FADE;
             if (fromEnd > spread + 0.05F) {
@@ -281,14 +281,14 @@ public final class JumperShield {
             }
             final float edge = spread >= Mth.HALF_PI ? 0
                     : (float) Math.exp(-Mth.square((fromEnd - spread) / 0.12F)) * 0.9F;
-            return Mth.clamp((JumperShield.SWEEP_GLOW * shimmer + edge) * fading, 0, 1);
+            return Math.clamp((JumperShield.SWEEP_GLOW * shimmer + edge) * fading, 0, 1);
         }
         final float left = 1 - age / JumperShield.FALL_TICKS;
         if (fromEnd > left * Mth.HALF_PI) {
             return 0;
         }
         final float flicker = (float) (0.6 + 0.4 * Math.sin(time * 2.3));
-        return Mth.clamp(JumperShield.SWEEP_GLOW * 1.5F * shimmer * flicker * left, 0, 1);
+        return Math.clamp(JumperShield.SWEEP_GLOW * 1.5F * shimmer * flicker * left, 0, 1);
     }
 
     private static int sweepLight(final float age, final boolean rose, final float down, final float round,
