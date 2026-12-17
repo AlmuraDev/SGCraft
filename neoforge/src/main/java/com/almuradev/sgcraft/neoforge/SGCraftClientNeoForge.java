@@ -94,11 +94,11 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterFeatureRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
@@ -163,19 +163,19 @@ public final class SGCraftClientNeoForge {
     }
 
     @SubscribeEvent
-    public static void registerHud(final RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.BOSS_OVERLAY, JumperHud.ID,
+    public static void registerHud(final RegisterHudLayersEvent event) {
+        event.registerAbove(VanillaHudLayers.BOSS_OVERLAY, JumperHud.ID,
                 JumperHud::extract);
         // Aboard a jumper, the hotbar is drawn as its panels are
-        event.wrapLayer(VanillaGuiLayers.HOTBAR, hotbar -> graphics -> {
+        event.wrapLayer(VanillaHudLayers.HOTBAR, hotbar -> graphics -> {
             if (!JumperHud.extractHotbar(graphics)) {
                 hotbar.render(graphics);
             }
         });
         // and the player's own bars on its console, in place of the game's
-        for (final Identifier bar : new Identifier[] {VanillaGuiLayers.PLAYER_HEALTH, VanillaGuiLayers.ARMOR_LEVEL,
-                VanillaGuiLayers.FOOD_LEVEL, VanillaGuiLayers.AIR_LEVEL, VanillaGuiLayers.CONTEXTUAL_INFO_BAR_BACKGROUND,
-                VanillaGuiLayers.CONTEXTUAL_INFO_BAR, VanillaGuiLayers.EXPERIENCE_LEVEL}) {
+        for (final Identifier bar : new Identifier[] {VanillaHudLayers.PLAYER_HEALTH, VanillaHudLayers.ARMOR_LEVEL,
+                VanillaHudLayers.FOOD_LEVEL, VanillaHudLayers.AIR_LEVEL, VanillaHudLayers.CONTEXTUAL_INFO_BAR_BACKGROUND,
+                VanillaHudLayers.CONTEXTUAL_INFO_BAR, VanillaHudLayers.EXPERIENCE_LEVEL}) {
             event.wrapLayer(bar, layer -> graphics -> {
                 if (!JumperHud.vitalsShown()) {
                     layer.render(graphics);
